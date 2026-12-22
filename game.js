@@ -36,13 +36,13 @@ const KATA = {
   marah: ['Lama sangat, tak jadilah.', 'Saya cari gerai lain.', 'Dah kebulur saya tunggu.', 'Haih, malas nak tunggu.'], cepat: ['Lama lagi ke?', 'Perut dah berbunyi…', 'Taukeh, saya punya?'], habis: 'Habis dah? Takpelah.', silap: ['Eh, bukan ini saya pesan.', 'Yang ini orang lain punya.'],
   laung: { umum1: 'Mari mari! Panas-panas lagi!', umum2: 'Murah murah! Rasa dulu, beli kemudian!', umum3: 'Mari kak, mari bang! Baru angkat ni!', umum4: 'Singgah singgah! Habis nanti menyesal!', apam: 'Apam balik! Apam balik panas!', lekor: 'Keropok lekor! Rangup rangup!', nasi: 'Nasi berlauk! Lauk baru masak!', kuih: 'Kuih-muih! Manis manis, sedap!', air: 'Air balang! Sejuk, segar!', satay: 'Satay! Satay! Panas atas bara!' },
 };
-const baru = () => ({ v: 1, hv: 2, hari: 1, wang: 100, rep: 12, milik: [], stok: {}, harga: {}, naik: {}, pekerja: {}, calon: {}, tapak: 'taman', jumlah: 0, layan: 0, rekod: 0, sejarah: [], mahir: {}, bunyi: true, muzik: true, ringan: false });
+const baru = () => ({ v: 1, hv: 2, hari: 1, wang: 100, rep: 12, milik: [], stok: {}, harga: {}, naik: {}, pekerja: {}, calon: {}, tapak: 'taman', jumlah: 0, layan: 0, rekod: 0, sejarah: [], mahir: {}, bunyi: true, muzik: true, ringan: false, radio: 0, siaran: null });
 /* P: semua perniagaan pemain. Setiap jualan ada simpanan sendiri dalam P.niaga; S ialah yang sedang dibuka.
    malamS: keadaan S sebelum gerai dibuka malam ini, supaya malam yang ditinggalkan tidak dikira. */
 const KUNCI = 'taukeh-pasar-malam-v2', KUNCI_LAMA = 'taukeh-pasar-malam-v1';
 const baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 let P = { v: 2, aktif: 'apam', tetapan: { bunyi: true, muzik: true, ringan: false }, niaga: {} }, S = baru(), N = null, layar = 'muat', malamS = null;
-const tetapanS = () => ({ bunyi: S.bunyi, muzik: S.muzik, ringan: S.ringan });
+const tetapanS = () => ({ bunyi: S.bunyi, muzik: S.muzik, ringan: S.ringan, siaran: S.siaran });
 const sebenar = () => N && malamS ? Object.assign(JSON.parse(malamS), tetapanS()) : S;
 const simpanan = () => { P.tetapan = tetapanS(); if (S.mula) P.niaga[P.aktif] = sebenar(); return P; };
 const simpan = () => { simpanan(); try { localStorage.setItem(KUNCI, JSON.stringify(P)); } catch (e) { } };
@@ -65,6 +65,55 @@ const pangkat = () => PANGKAT.filter(p => S.jumlah >= p[0]).pop()[1];
 
 /* ---------- bunyi (lihat bunyi.js) ---------- */
 const bunyi = BUNYI(() => S);
+
+/* ---------- radio: siaran langsung Malaysia ----------
+   Setiap siaran dimainkan terus dari strim stesen itu; tiada rakaman disimpan dalam game.
+   Senarai utama ada di sini; siaran lain diambil dari direktori terbuka radio-browser.info. */
+const HARGA_RADIO = 60, bolehRadio = !window.claude && !/claude/.test(location.hostname);
+const rv = i => 'https://stream.rcs.revma.com/' + i, sw = i => 'https://playerservices.streamtheworld.com/api/livestream-redirect/' + i;
+const SIARAN = [
+  ['Melayu', [['ERA', rv('gs7xxfmbv4uvv')], ['SINAR', rv('azatk0tbv4uvv')], ['Hot FM', rv('drakdf8mtd3vv')], ['Suria', sw('SURIA_FM.mp3')], ['Kool FM', rv('3930238mtd3vv')], ['THR Gegar', rv('5k0z5ssbv4uvv')], ['Manis FM', rv('nzgauqq1v7zuv')], ['Zayan', rv('7ww2a4tbv4uvv')], ['IKIMfm', rv('kz3pdu9wz2nwv')]]],
+  ['RTM nasional', [['Nasional FM', sw('NASIONAL_FM.mp3')], ['Radio Klasik', sw('RADIO_KLASIK.mp3')], ['TraXX FM', sw('TRAXX_FM.mp3')], ['Ai FM', sw('AI_FM.mp3')], ['Asyik FM', sw('ASYIK_FM.mp3')]]],
+  ['RTM negeri', [['Perlis FM', sw('PERLIS_FM.mp3')], ['Kedah FM', sw('KEDAH_FM.mp3')], ['Langkawi FM', sw('LANGKAWI_FM.mp3')], ['Mutiara FM', sw('MUTIARA_FM.mp3')], ['Perak FM', sw('PERAK_FM.mp3')], ['Selangor FM', sw('SELANGOR_FM.mp3')], ['KL FM', sw('KL_FM.mp3')], ['Negeri FM', sw('NEGERI_FM.mp3')], ['Melaka FM', sw('MELAKA_FM.mp3')], ['Johor FM', sw('JOHOR_FM.mp3')], ['Pahang FM', sw('PAHANG_FM.mp3')], ['Terengganu FM', sw('TERENGGANU_FM.mp3')], ['Kelantan FM', sw('KELANTAN_FM.mp3')], ['Labuan FM', sw('LABUAN_FM.mp3')], ['Sabah FM', sw('SABAH_FM.mp3')], ['Sabah V FM', sw('SABAH_VFM.mp3')], ['Keningau FM', sw('KENINGAU_FM.mp3')], ['Tawau FM', sw('TAWAU_FM.mp3')], ['Sarawak FM', sw('SARAWAK_FM.mp3')], ['Red FM', sw('RED_FM.mp3')], ['Wai FM Iban', sw('WAI_FM_IBAN.mp3')], ['Wai FM Bidayuh', sw('WAI_FM_BK.mp3')], ['Sibu FM', sw('SIBU_FM.mp3')], ['Bintulu FM', sw('BINTULU_FM.mp3')], ['Miri FM', sw('MIRI_FM.mp3')]]],
+  ['Inggeris', [['HITZ', rv('488kt4sbv4uvv')], ['Fly FM', rv('q17aka9mtd3vv')], ['MIX', rv('v5pq3htbv4uvv')], ['LITE', rv('bn4ex8sbv4uvv')], ['BFM 89.9', sw('BFM_SC')], ['Cats FM', rv('51qe53rv0y3vv.m4a')]]],
+  ['Cina dan Tamil', [['MY FM', rv('hc3unrtbv4uvv')], ['MELODY', rv('2u1n6dtbv4uvv')], ['988', sw('988_FM.mp3')], ['Eight FM', rv('qp0xrd9mtd3vv')], ['goXUAN', rv('xt9nhzsbv4uvv')], ['RAAGA', rv('1ut6qwtbv4uvv')]]],
+];
+/* samakan alamat strim: https, alamat tetap (bukan pelayan sementara), dan strim terus, bukan senarai HLS */
+const kemasStrim = u => {
+  let m = /^https?:\/\/(?:playerservices|\d+\.live)\.streamtheworld\.com\/(?:api\/livestream-redirect\/)?([^?]+)/.exec(u); if (m) return sw(m[1]);
+  m = /^https?:\/\/[\w-]+\.rcs\.revma\.com\/([a-z0-9]+(?:\.m4a)?)/.exec(u); if (m) return rv(m[1]); return /^https:/.test(u) ? u : '';
+};
+/* AAC, HLS dan MP3 bagi stesen yang sama dikira satu */
+const kunciStrim = u => /streamtheworld/.test(u) ? u.replace(/\.\w+$/, '').replace(/_SC$/, '').replace(/AAC$/, '') : u;
+const radio = (() => {
+  let el = null, kini = '', status = '', gagal = '', t = 0, lain = null, ambilT = 0; const r = { get status() { return status; }, get lain() { return lain; }, lukis: () => { } };
+  const lapor = x => { if (x === status) return; status = x; r.lukis(); };
+  const patut = () => bolehRadio && S.radio && S.siaran && S.bunyi && !document.hidden && $('muat').hidden && ['niaga', 'radio', 'urus', 'tutup'].includes(layar);
+  r.hidup = () => !!kini; r.main = () => status === 'main';
+  r.henti = () => { clearTimeout(t); if (el && kini) { el.pause(); el.removeAttribute('src'); el.load(); } kini = ''; if (status !== 'gagal') lapor(''); };
+  const rosak = () => { gagal = kini; r.henti(); lapor('gagal'); if (layar === 'niaga') umum(`Siaran ${S.siaran.n} tak dapat dimainkan`); };
+  /* dipanggil bila skrin berubah dan pada setiap sentuhan, sebab iPhone hanya benarkan bunyi selepas sentuhan */
+  r.segerak = () => {
+    if (!patut()) return kini && r.henti(); const u = S.siaran.u; if (u === gagal) return; if (kini === u && el && !el.paused) return;
+    if (!el) { el = new Audio(); el.volume = .6; el.addEventListener('playing', () => { if (!kini) return; clearTimeout(t); lapor('main'); }); el.addEventListener('waiting', () => kini && lapor('sambung')); el.addEventListener('error', () => { if (kini && el.getAttribute('src')) rosak(); }); el.addEventListener('ended', () => kini && rosak()); }
+    if (kini !== u) { status = ''; el.src = u; kini = u; } lapor('sambung'); clearTimeout(t); t = setTimeout(() => { if (kini === u && status !== 'main') rosak(); }, 20000);
+    const j = el.play(); if (j) j.catch(e => { if (kini !== u) return; if (e.name === 'NotAllowedError') { clearTimeout(t); kini = ''; lapor('tekan'); } });
+  };
+  r.pilih = q => { gagal = ''; r.umumkan = 1; status = ''; S.siaran = q; if (!q) r.henti(); r.segerak(); simpan(); r.lukis(); if (q && q.id) fetch(`${r.pelayan}/json/url/${q.id}`).catch(() => { }); };
+  /* siaran lain: ambil sekali, simpan sehari */
+  r.pelayan = 'https://de1.api.radio-browser.info';
+  r.muat = async () => {
+    if (lain && lain.length || Date.now() - ambilT < 8000) return; ambilT = Date.now(); const KR = 'jom-niaga-siaran', ada = baca(KR); if (ada && Date.now() - ada.t < 864e5) { lain = ada.l; return r.lukis(); }
+    const utama = new Set(SIARAN.flatMap(k => k[1].map(x => kunciStrim(x[1]))));
+    for (const h of ['de1', 'fi1', 'all']) try {
+      const p = `https://${h}.api.radio-browser.info`, had = new AbortController(), w = setTimeout(() => had.abort(), 9000), j = await (await fetch(p + '/json/stations/search?countrycode=MY&hidebroken=true&order=clickcount&reverse=true&limit=300', { signal: had.signal })).json(); clearTimeout(w); r.pelayan = p;
+      const guna = new Set(utama), nama = new Set(SIARAN.flatMap(k => k[1].map(x => x[0].toLowerCase()))); lain = []; for (const q of j) { const u = kemasStrim(q.url_resolved || q.url || ''), n = String(q.name || '').trim().slice(0, 40); if (!u || !n || guna.has(kunciStrim(u)) || nama.has(n.toLowerCase())) continue; guna.add(kunciStrim(u)); nama.add(n.toLowerCase()); lain.push({ n, u, id: q.stationuuid }); }
+      lain.sort((a, b) => a.n.localeCompare(b.n)); try { localStorage.setItem(KR, JSON.stringify({ t: Date.now(), l: lain })); } catch (e) { } return r.lukis();
+    } catch (e) { }
+    if (!lain) lain = []; r.lukis();
+  };
+  return r;
+})();
 
 /* ---------- pentas 3D ---------- */
 const kanvas = $('kanvas'), ren = (() => { try { return new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { $('muatT').textContent = 'Peranti atau browser ini tak menyokong grafik 3D (WebGL). Cuba buka dalam Chrome atau Safari yang terkini.'; $('muatB').parentNode.hidden = true; throw e; } })();
@@ -135,6 +184,7 @@ async function binaDunia(kemajuan) {
     const tf = new A.Kit(); tf.add(A.kotak(.085, .15, .014), '#17171c', 0, 0, 0).add(A.kotak(.072, .13, .004), '#9fdcff', 0, 0, -.008); const tm = tf.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false); tm.position.set(0, 1.13, .4); tm.rotation.x = .5; tm.visible = false; g.add(tm); g.userData.telefon = tm;
     const h = new T.Mesh(new T.BoxGeometry(.5, 1.7, .5), A.M.biasa); h.visible = false; h.position.y = .85; h.userData = { pekerja: k }; g.add(h); g.userData.hit = h;
   });
+  { ren.shadowMap.enabled = false; ren.setPixelRatio(1); ren.setSize(128, 128, false); ikon.radio = ikonkan(modelRadio(), [.25, .3, 1], 1.15); ren.shadowMap.enabled = !S.ringan; }
   tangan = A.tangan(); pentas.add(tangan); const ak = new A.Kit(); ak.add(new T.ConeGeometry(.045, .08, 4), '#ff2a1a', 0, 0, 0, { r: [Math.PI, 0, 0] }).add(A.kotak(.034, .06, .034), '#ffffff', 0, .065, 0); anak = ak.mesh(new T.MeshBasicMaterial({ vertexColors: true, depthTest: false, transparent: true }), false); anak.renderOrder = 12; pentas.add(anak); anak.visible = false;
   kucing = A.kucing(); kucing.visible = false; pentas.add(kucing); kucingHit = new T.Mesh(new T.BoxGeometry(.5, .4, .3), A.M.biasa); kucingHit.visible = false; kucingHit.position.y = .15; kucingHit.userData = { kucing: 1 }; kucing.add(kucingHit);
   const hp = new Float32Array(700 * 6); for (let i = 0; i < 700; i++) { const x = (R() - .5) * 12, y = R() * 5, z = -1.75 - R() * 7; hp.set([x, y, z, x + .012, y + .2, z], i * 6); } const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.BufferAttribute(hp, 3)); hujanM = new T.LineSegments(hg, new T.LineBasicMaterial({ color: C('#cfe6f5'), transparent: true, opacity: .5 })); hujanM.visible = false; hujanM.frustumCulled = false; pentas.add(hujanM);
@@ -142,6 +192,12 @@ async function binaDunia(kemajuan) {
   await kemajuan(.92, 'Bentang kain meja…');
 }
 
+function modelRadio() {
+  const k = new A.Kit(); k.add(A.kotakBulat(.23, .125, .07, .014), ['#a81f18', '#e0392f'], 0, .068, 0).add(A.kotak(.205, .034, .006), '#fff6e4', 0, .105, .035).add(A.kotak(.004, .03, .008), '#d8322b', .035, .105, .037);
+  k.add(A.sil(.036, .036, .008, 22), '#26262e', -.062, .05, .036, { r: [Math.PI / 2, 0, 0] }).add(A.sil(.014, .014, .012, 14), '#9aa0a8', -.062, .05, .037, { r: [Math.PI / 2, 0, 0] }); for (const x of [.03, .075]) k.add(A.sil(.014, .014, .014, 14), '#ffd21f', x, .05, .04, { r: [Math.PI / 2, 0, 0] });
+  k.add(A.sil(.003, .003, .11, 6), '#dfe3e6', .1, .175, -.015, { r: [0, 0, -.5] }).add(A.bola(.007, 8, 6), '#dfe3e6', .127, .224, -.015).add(A.kotak(.13, .012, .016), '#26262e', 0, .155, 0).add(A.kotak(.012, .03, .016), '#26262e', -.06, .14, 0).add(A.kotak(.012, .03, .016), '#26262e', .06, .14, 0); return k.mesh(A.M.kilat);
+}
+let radioM = null, radioHit = null;
 function binaGerai(ids) {
   while (gerai.children.length) { const c = gerai.children[0]; buangGeo(c); gerai.remove(c); } stesen = []; G.billboard = []; const n = ids.length, k = new A.Kit(), kn = new A.Kit(), km = new A.Kit(), L = n * JARAK, cx = (n - 1) * JARAK / 2;
   ids.forEach((id, i) => {
@@ -156,6 +212,7 @@ function binaGerai(ids) {
   A.kanopiLipat(k, kn, cx, .95, L + .42, 2.5, '#ffc61a', { y: 2.3, t: .75 }); if (!kerja('kaunter')) A.plastikGantung(k, cx - L / 2 + .06, 2.0, ZG - .74, 6); A.plastikGantung(k, cx + L / 2 - .02, 2.03, ZG - .74, 5);
   { const d = D[ids[0]], nk = namaKedai(ids).toUpperCase(), a = A.sepanduk(nk, n > 1 ? 'Macam-macam ada, singgah dulu' : d.ket, L + .3, .34, d.warna, '#5a120d'), b = A.sepanduk(nk, 'Singgah dan rasa dulu', L - .02, .78, d.warna, '#5a120d'); a.position.set(cx, 2.14, ZG - .83); b.position.set(cx, .5, ZG - .565); a.rotation.y = b.rotation.y = Math.PI; gerai.add(a, b); }
   { const p = A.bekasPutih(); p.position.set(-.45, MEJA, ZG + .43); p.rotation.y = .2; gerai.add(p); }
+  radioM = radioHit = null; if (S.radio) { radioM = modelRadio(); radioM.position.set(-.4, MEJA + .15, ZG + .42); radioM.rotation.y = .22; gerai.add(radioM); radioHit = new T.Mesh(new T.BoxGeometry(.28, .3, .16), A.M.biasa); radioHit.visible = false; radioHit.position.set(-.4, MEJA + .24, ZG + .42); radioHit.userData = { radio: 1 }; gerai.add(radioHit); }
   gerai.add(k.mesh(A.M.biasa), kn.mesh(A.M.nyala, false), km.mesh(A.M.mentol, false)); idx = had(idx, 0, n - 1); lihatPekerja();
 }
 /* kerja: ada di gerai sekarang (malam ini dia datang); tekun: ada dan tak main telefon */
@@ -186,7 +243,7 @@ function datang() {
   let tot = op.reduce((a, s) => a + minat(s.id), 0), r = R() * tot, s = op[0]; for (const o of op) { r -= minat(o.id); if (r <= 0) { s = o; break; } }
   if (R() > minat(s.id)) return false; const cal = orang.filter(g => g.userData.st === 'jalan'); if (!cal.length) return false; const g = cal.sort((a, b) => Math.abs(a.position.x - s.x) - Math.abs(b.position.x - s.x))[Math.floor(R() * Math.min(5, cal.length))];
   const pesan = [bikinPesanan(s.id, bakiStok(s.id))], lain = op.filter(o => o !== s); if (lain.length && R() < .28) { const o = pilihR(lain); pesan.push(bikinPesanan(o.id, bakiStok(o.id))); }
-  const guna = N.pel.filter(c => c.s === s).map(c => c.slot), slot = SLOT.findIndex((_, i) => !guna.includes(i)); let sabar = (50 - Math.min(14, S.hari * .8) + pesan.length * 9 + (pesan[0].qty - 1) * 7) * (S.naik.papan ? 1.25 : 1); if (S.hari === 1) sabar += 18; sabar += 7 * (stesen.length - 1);
+  const guna = N.pel.filter(c => c.s === s).map(c => c.slot), slot = SLOT.findIndex((_, i) => !guna.includes(i)); let sabar = (50 - Math.min(14, S.hari * .8) + pesan.length * 9 + (pesan[0].qty - 1) * 7) * (S.naik.papan ? 1.25 : 1) * (S.radio ? 1.1 : 1); if (S.hari === 1) sabar += 18; sabar += 7 * (stesen.length - 1);
   const c = { g, s, slot, pesan, sabar, t: sabar, st: 'datang', id: ++N.id }; g.userData.st = 'pel'; g.userData.p = c; c.tuju = new T.Vector3(s.x + slotX(slot), 0, SLOT[slot][1]); N.pel.push(c); return true;
 }
 let bilCakap = 0;
@@ -265,10 +322,10 @@ function tamatNiaga() {
 }
 
 /* ---------- skrin ---------- */
-function tunjuk(l) { layar = l; for (const k of ['tajuk', 'urus', 'tutup']) $(k).hidden = k !== l; $('hud').hidden = l !== 'niaga'; $('henti').hidden = true; if (l === 'urus') { lukisUrus(); $('urus').scrollTop = 0; } if (l === 'tajuk') lukisTajuk(); if (l === 'tutup') $('tutup').scrollTop = 0; }
+function tunjuk(l) { layar = l; $('radioB').hidden = l !== 'niaga' || !S.radio; for (const k of ['tajuk', 'urus', 'tutup']) $(k).hidden = k !== l; $('hud').hidden = l !== 'niaga'; $('henti').hidden = true; if (l === 'urus') { lukisUrus(); $('urus').scrollTop = 0; } if (l === 'tajuk') lukisTajuk(); if (l === 'tutup') $('tutup').scrollTop = 0; radio.segerak(); }
 const ikJ = id => ikon[id + ':' + D[id].ikon];
 const lukisSuis = () => { const m = S.bunyi; $('suis').setAttribute('aria-pressed', m); $('suis').setAttribute('aria-label', m ? 'Matikan bunyi' : 'Hidupkan bunyi'); $('suis').classList.toggle('mati', !m); };
-$('suis').onclick = () => { S.bunyi = !S.bunyi; bunyi.mula(); bunyi.suis(); simpan(); lukisSuis(); };
+$('suis').onclick = () => { S.bunyi = !S.bunyi; bunyi.mula(); bunyi.suis(); simpan(); lukisSuis(); radio.segerak(); };
 function lukisTajuk() {
   const id = P.aktif, ada = !!P.niaga[id], n = Object.keys(P.niaga).length;
   $('pilih').innerHTML = `<h2>${n ? 'Pilih jualan' : 'Pilih jualan pertama anda'}</h2><div class="grid6">${IDS.map(i => { const q = P.niaga[i]; return `<button data-j="${i}" class="${i === id ? 'a' : ''}" aria-pressed="${i === id}"><img src="${ikJ(i)}" alt="">${D[i].nama}<small>${q ? `Hari ${q.hari}` : 'Belum mula'}</small></button>`; }).join('')}</div>
@@ -298,13 +355,14 @@ function lukisUrus() {
   ${naikPenuh() ? `<section class="d" id="tambahJ"><h3>Tambah jualan</h3>${S.milik.length < MAKS_JUAL ? `<div class="beli">${IDS.filter(i => !S.milik.includes(i)).map(i => kadPekerja(ikJ(i), D[i].nama, D[i].ket, `<button class="btn" data-g="${i}" aria-label="Tambah ${D[i].nama}" ${S.wang < D[i].modal ? 'disabled' : ''}>RM${D[i].modal}</button>`)).join('')}</div><p class="nota">Satu gerai boleh jual sampai ${MAKS_JUAL} jenis. Setiap jualan dapat meja sendiri dan stok pertama percuma.</p>` : `<p class="nota" style="margin:0">Gerai dah penuh dengan ${MAKS_JUAL} jenis jualan.</p>`}${S.milik.length > 1 ? '<p class="nota">Semasa berniaga, leret skrin atau tekan gambar makanan di bawah untuk tukar meja. Kalau tak nak jual sesuatu malam ini, biarkan stoknya kosong.</p>' : ''}</section>` : ''}
   <section class="d"><h3>Pekerja</h3>${S.notaUpah ? `<p class="nota" style="margin:0 0 10px">Pekerja kini dibayar gaji harian. Upah lama ${rm(S.notaUpah)} dah dipulangkan.</p>` : ''}<div class="beli">${KP.map(k => { const q = S.pekerja[k], o = siapa(k); return kadPekerja(ikon['w:' + k + noCalon(k)], o.nama, !q ? PEKERJA[k].ket : !q.malam && !q.ponteng ? 'Mula kerja malam ini' : `Datang ${q.malam} malam, tak datang ${q.ponteng} malam. Malam lepas: ${q.akhir}`, q ? butangPecat(k) : `<button class="btn" data-w="${k}" ${S.wang < GAJI ? 'disabled' : ''}>Upah</button>`); }).join('')}</div><p class="nota">Gaji ${ringkas(GAJI)} sehari seorang, dibayar bila gerai tutup. Kalau tak datang, tak perlu bayar. Kalau duit tak cukup, mereka berhenti.</p></section>
   <section class="d"><h3>Naik taraf gerai</h3><div class="beli t">${Object.entries(NAIK).map(([k, [n, h, x]]) => `<div><span><b>${n}</b><small>${x}</small></span>${S.naik[k] ? '<span class="ok">Dah ada</span>' : `<button class="btn" data-u="${k}" ${S.wang < h ? 'disabled' : ''}>RM${h}</button>`}</div>`).join('')}</div>${naikPenuh() ? '' : `<p class="nota">Lengkapkan semua naik taraf (${bilNaik()} daripada ${Object.keys(NAIK).length}) untuk buka jualan kedua dan ketiga di gerai ini.</p>`}</section>
+  <section class="d"><h3>Radio gerai</h3><div class="beli">${kadPekerja(ikon.radio, S.radio && S.siaran ? S.siaran.n.replace(/[<>&"]/g, '') : 'Radio', !bolehRadio ? 'Siaran langsung hanya boleh dimainkan di qiemx.github.io/jom-niaga' : S.radio ? S.siaran ? 'Radio terpasang di gerai' : 'Belum pilih siaran' : 'Pasang siaran radio Malaysia secara langsung. Pelanggan sabar 10% lebih lama', !bolehRadio ? '' : S.radio ? '<button class="btn" data-r="1">Pilih siaran</button>' : `<button class="btn" data-r="1" ${S.wang < HARGA_RADIO ? 'disabled' : ''}>RM${HARGA_RADIO}</button>`)}</div></section>
   <div class="kaki"><div class="d"><div><span>Duit di tangan</span><b>${rm(S.wang)}</b></div><button class="btn" id="buka" ${stokAda && bol ? '' : 'disabled'}>${stokAda ? bol ? 'Buka gerai' : 'Tak cukup sewa' : 'Beli stok dulu'}</button></div></div></div>`;
   $('urus').scrollTop = y; $('keUtama').onclick = () => keMenu(); $('buka').onclick = () => { bunyi.mula(); simpan(); mulaNiaga(); };
 }
 $('urus').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; let ok = 1; if (d.p) return tekanPecat(b, () => { binaGerai(S.milik); lukisUrus(); });
-  if (d.s) { S.wang -= d.n * D[d.s].kos; S.stok[d.s] = (S.stok[d.s] || 0) + +d.n; } else if (d.h) { const h = D[d.h].harga; S.harga[d.h] = had(Math.round((harga(d.h) + d.d * (h < 2 ? .1 : .5)) * 10) / 10, ...D[d.h].julat); } else if (d.t) { S.tapak = d.t; setLatar(); } else if (d.w) { ok = upah(d.w); if (ok) binaGerai(S.milik); } else if (d.g) { if (!naikPenuh() || S.milik.length >= MAKS_JUAL || S.milik.includes(d.g) || S.wang < D[d.g].modal) return; S.wang -= D[d.g].modal; S.milik.push(d.g); S.stok[d.g] = stokMula(d.g); bunyi.menang(); binaGerai(S.milik); } else if (d.u) { S.wang -= NAIK[d.u][1]; S.naik[d.u] = 1; bunyi.menang(); } else ok = 0;
-  if (ok) { S.wang = Math.round(S.wang * 100) / 100; if (!d.w && !d.u && !d.g) bunyi.pop(); simpan(); lukisUrus(); if (d.u && naikPenuh()) $('tambahJ').scrollIntoView({ block: 'center' }); if (d.g) $('urus').scrollTop = 0; }
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset; let ok = 1; if (d.r && S.radio) return bukaRadio(); if (d.p) return tekanPecat(b, () => { binaGerai(S.milik); lukisUrus(); });
+  if (d.s) { S.wang -= d.n * D[d.s].kos; S.stok[d.s] = (S.stok[d.s] || 0) + +d.n; } else if (d.h) { const h = D[d.h].harga; S.harga[d.h] = had(Math.round((harga(d.h) + d.d * (h < 2 ? .1 : .5)) * 10) / 10, ...D[d.h].julat); } else if (d.t) { S.tapak = d.t; setLatar(); } else if (d.w) { ok = upah(d.w); if (ok) binaGerai(S.milik); } else if (d.r) { if (S.wang < HARGA_RADIO) return; S.wang -= HARGA_RADIO; S.radio = 1; bunyi.menang(); binaGerai(S.milik); setTimeout(bukaRadio, 250); } else if (d.g) { if (!naikPenuh() || S.milik.length >= MAKS_JUAL || S.milik.includes(d.g) || S.wang < D[d.g].modal) return; S.wang -= D[d.g].modal; S.milik.push(d.g); S.stok[d.g] = stokMula(d.g); bunyi.menang(); binaGerai(S.milik); } else if (d.u) { S.wang -= NAIK[d.u][1]; S.naik[d.u] = 1; bunyi.menang(); } else ok = 0;
+  if (ok) { S.wang = Math.round(S.wang * 100) / 100; if (!d.w && !d.u && !d.g && !d.r) bunyi.pop(); simpan(); lukisUrus(); if (d.u && naikPenuh()) $('tambahJ').scrollIntoView({ block: 'center' }); if (d.g) $('urus').scrollTop = 0; }
 };
 
 /* ---------- HUD ---------- */
@@ -335,16 +393,46 @@ $('bancuh').onclick = () => G.tambahStok(stesen[idx].id);
 $('kosong').onclick = () => { stesen[idx].kosongkan(); bunyi.buang(); };
 $('laung').onclick = () => { if (!N || N.laung > 0) return; N.laung = 14; N.giliran = (N.giliran || 0) + 1; const lg = N.giliran % 2 ? stesen[idx].id : 'umum' + (1 + Math.floor(R() * 4)); umum(KATA.laung[lg]); bunyi.laung(lg); N.jiran = 12; N.lahir = Math.min(N.lahir, .4); N.tarik = 5; };
 $('gen').onclick = () => { if (N.padam > 0 && --N.padam === 0) { $('gen').hidden = true; umum('Lampu hidup balik!'); bunyi.enjin(); } else { bunyi.tarik(); $('gen').textContent = `Tarik lagi! ${N.padam} kali`; } };
+/* skrin pilih siaran: dibina di sini supaya index.html tak perlu diubah */
+{
+  const g = document.createElement('style'); g.textContent = `
+#radioB{position:absolute;right:12px;bottom:8px;z-index:2;padding:0}#radioB img{width:38px;height:36px;object-fit:contain}#radioB.main{background:var(--kuning)}
+#radioP{z-index:12}#radioP>div{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:min(100%,560px);max-height:100%;padding:14px 16px 0;gap:10px;overflow:hidden}
+#radioP h2,#radioP .kepalaR p{grid-column:1}#radioP h2{font-size:24px}#radioP h3{font-size:17px;margin:12px 0 7px}#radioP .kepalaR{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}#radioP .kepalaR p{font-size:15px;min-height:21px}#radioP .kepalaR .btn{grid-row:1/3;grid-column:2}
+#radioP .btn{font-size:16px;min-height:44px;padding:6px 14px}#senaraiR{overflow-y:auto;flex:1;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:0 2px 16px}
+#senaraiR .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}#senaraiR .g button{min-height:46px;border-radius:12px;background:#fff;border:3px solid var(--garis);padding:4px 8px;font:800 14px/1.15 Nunito,sans-serif;overflow-wrap:anywhere}#senaraiR .g button.a{background:var(--kuning);border-color:#b98a00}
+#senaraiR small{display:block;font:700 14px/1.35 Nunito,sans-serif;color:#6a5c4a;margin-top:12px}
+@media(max-height:520px) and (orientation:landscape){#ruang #radioB{top:6px;bottom:auto;right:calc(var(--tn) + 122px)}#radioB img{width:34px;height:32px}#radioP>div{width:min(100%,760px);height:100%}}`; document.head.append(g);
+  const b = document.createElement('button'); b.id = 'radioB'; b.className = 'ikon'; b.hidden = true; b.setAttribute('aria-label', 'Radio: pilih siaran'); b.onclick = () => bukaRadio(); $('ruang').append(b);
+  const p = document.createElement('div'); p.id = 'radioP'; p.className = 'skrin tengah'; p.hidden = true; p.innerHTML = '<div><div class="kepalaR"><h2>Pilih siaran</h2><p id="statusR" role="status"></p><button class="btn m" id="tutupR">Siap</button></div><div id="senaraiR"></div></div>'; document.body.append(p); $('tutupR').onclick = () => tutupRadio();
+  $('senaraiR').onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.dataset.k === 'mati') return radio.pilih(null); if (x.dataset.k === 'cuba') return radio.muat(); const [i, j] = x.dataset.k.split('.'), q = i === 'l' ? radio.lain[j] : { n: SIARAN[i][1][j][0], u: SIARAN[i][1][j][1] }; radio.pilih(q); };
+}
+let asalR = '';
+function bukaRadio() { if (!S.radio || !bolehRadio || !$('radioP').hidden) return; asalR = layar; if (layar === 'niaga') layar = 'radio'; $('radioP').hidden = false; senaraiSiaran(); $('senaraiR').scrollTop = 0; radio.muat(); radio.segerak(); }
+function tutupRadio() { $('radioP').hidden = true; if (layar === 'radio') layar = 'niaga'; if (asalR === 'urus') lukisUrus(); radio.segerak(); }
+function senaraiSiaran() {
+  const u = S.siaran && S.siaran.u, bt = (n, k, a) => { const e = document.createElement('button'); e.textContent = n; e.dataset.k = k; if (a) e.className = 'a'; e.setAttribute('aria-pressed', !!a); return e; }, L = $('senaraiR'), y = L.scrollTop; L.textContent = '';
+  const kump = (t, B) => { const h = document.createElement('h3'), d = document.createElement('div'); h.textContent = t; d.className = 'g'; d.append(...B); L.append(h, d); }, nota = t => { const m = document.createElement('small'); m.textContent = t; L.append(m); };
+  { const d = document.createElement('div'); d.className = 'g'; d.append(bt('Tutup radio', 'mati', !u)); L.append(d); }
+  SIARAN.forEach(([t, B], i) => kump(t, B.map((x, j) => bt(x[0], i + '.' + j, x[1] === u))));
+  if (!radio.lain) nota('Mencari siaran lain…'); else if (radio.lain.length) kump('Siaran lain', radio.lain.map((x, j) => bt(x.n, 'l.' + j, x.u === u))); else { nota('Senarai siaran lain tak dapat dibuka sekarang.'); const d = document.createElement('div'); d.className = 'g'; d.append(bt('Cuba lagi', 'cuba')); L.append(d); }
+  nota('Radio perlukan internet dan guna data, kira-kira 30 hingga 60 MB sejam. Siaran datang terus dari stesen masing-masing. Senarai siaran lain: radio-browser.info'); L.scrollTop = y;
+}
+radio.lukis = () => {
+  const s = radio.status, n = S.siaran && S.siaran.n; $('statusR').textContent = !S.bunyi ? 'Bunyi game dimatikan. Hidupkan dalam menu jeda' : !n ? 'Radio ditutup' : s === 'main' ? `Sedang dimainkan: ${n}` : s === 'gagal' ? `${n} tak dapat dimainkan sekarang. Cuba siaran lain` : s === 'tekan' ? `Tekan sekali lagi untuk dengar ${n}` : s === 'sambung' ? `Menyambung ke ${n}…` : n;
+  $('radioB').classList.toggle('main', s === 'main'); if (!$('radioP').hidden) senaraiSiaran(); if (s === 'main' && layar === 'niaga' && radio.umumkan) { radio.umumkan = 0; umum(`Radio: ${n}`); }
+};
 /* butang tegur dibuat di sini supaya index.html tak perlu diubah */
 const tegurB = document.createElement('button'); tegurB.className = 'btn m'; tegurB.id = 'tegur'; tegurB.hidden = true; tegurB.style.cssText = 'justify-self:center;grid-column:1/-1'; $('gen').after(tegurB); tegurB.onclick = () => tegur(KP.find(k => N && N.w[k] && N.w[k].leka > 0));
-const jeda = () => { if (layar !== 'niaga') return; layar = 'jeda'; $('henti').hidden = false; bunyi.henti(); lukisTetapan(); }, sambung = () => { layar = 'niaga'; $('henti').hidden = true; bunyi.mula(); };
+const jeda = () => { if (layar !== 'niaga') return; layar = 'jeda'; $('henti').hidden = false; bunyi.henti(); radio.segerak(); lukisTetapan(); }, sambung = () => { layar = 'niaga'; $('henti').hidden = true; bunyi.mula(); radio.segerak(); };
 const lukisTetapan = () => { $('bunyi').textContent = 'Bunyi: ' + (S.bunyi ? 'hidup' : 'mati'); $('muzik').textContent = 'Muzik: ' + (S.muzik ? 'hidup' : 'mati'); $('grafik').textContent = 'Grafik: ' + (S.ringan ? 'ringan' : 'cantik'); $('menu').textContent = 'Menu: tukar jualan'; $('menu').dataset.y = ''; const k = KP.find(k => !S.pekerja[k]); $('upah').hidden = !k || !N; if (k) { $('upah').textContent = S.wang >= GAJI ? `Upah ${siapa(k).nama}, ${ringkas(GAJI)} sehari` : `Upah pekerja, perlu ${ringkas(GAJI)}`; $('upah').disabled = S.wang < GAJI; } };
 $('upah').onclick = () => { const k = KP.find(k => !S.pekerja[k]); if (k && upah(k)) { tabKotor = true; lukisTetapan(); umum(`${siapa(k).nama} mula kerja!`); } };
 const setGrafik = () => { ren.shadowMap.enabled = !S.ringan; pentas.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); sesuai(); };
 $('jeda').onclick = jeda; $('sambung').onclick = sambung; $('bunyi').onclick = () => { S.bunyi = !S.bunyi; bunyi.suis(); simpan(); lukisTetapan(); }; $('muzik').onclick = () => { S.muzik = !S.muzik; bunyi.suis(); simpan(); lukisTetapan(); }; $('grafik').onclick = () => { S.ringan = !S.ringan; setGrafik(); simpan(); lukisTetapan(); }; $('menu').onclick = e => { if (!e.target.dataset.y) { e.target.dataset.y = 1; e.target.textContent = 'Malam ini tak dikira. Tekan lagi'; return; } bunyi.mula(); keMenu(); }; $('awal').onclick = () => { bunyi.mula(); layar = 'niaga'; tamatNiaga(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { jeda(); bunyi.henti(); } else if (layar !== 'jeda' && bunyi.uji().c && !bunyi.ios) bunyi.mula(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (layar === 'radio') tutupRadio(); jeda(); bunyi.henti(); radio.henti(); } else if (layar !== 'jeda' && bunyi.uji().c && !bunyi.ios) bunyi.mula(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) radio.segerak(); });
 /* Safari hanya menghidupkan bunyi pada touchend atau click, bukan pointerdown */
-for (const e of ['touchend', 'click', 'keydown']) document.addEventListener(e, () => { if ($('muat').hidden && layar !== 'jeda' && layar !== 'muat') bunyi.mula(); }, { capture: true, passive: true });
+for (const e of ['touchend', 'click', 'keydown']) document.addEventListener(e, () => { if ($('muat').hidden && layar !== 'jeda' && layar !== 'muat') { bunyi.mula(); radio.segerak(); } }, { capture: true, passive: true });
 
 /* ---------- sentuhan ---------- */
 const sinar = new T.Raycaster(), tp = new T.Vector2(); let tekan = null;
@@ -353,8 +441,8 @@ kanvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !
 kanvas.addEventListener('pointercancel', () => tekan = null);
 kanvas.addEventListener('pointerup', e => { if (!tekan || layar !== 'niaga') return tekan = null; const dx = e.clientX - tekan.x, dy = e.clientY - tekan.y; tekan = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) return hala(idx + (dx < 0 ? 1 : -1)); sentuh(e.clientX, e.clientY); });
 function sentuh(x, y) {
-  tp.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); sinar.setFromCamera(tp, kam); const L = stesen.flatMap(s => s.hits).concat(N.pel.map(c => c.g.userData.hit), N.kc ? [kucingHit] : [], KP.filter(k => N.w[k] && N.w[k].leka > 0).map(k => siapa(k).g.userData.hit)), h = sinar.intersectObjects(L, false)[0]; if (!h) return; const u = h.object.userData;
-  if (u.kucing) { N.kc.st = 2; bunyi.halau(); umum('Syuh! Kucing lari'); return; } if (u.pekerja) return tegur(u.pekerja); if (u.orang) { const c = u.orang.userData.p; if (c) serah(c); return; } u.st.tap(u.nama); capai(h.point, u.st.alat); hala(u.st, 1);
+  tp.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); sinar.setFromCamera(tp, kam); const L = stesen.flatMap(s => s.hits).concat(N.pel.map(c => c.g.userData.hit), N.kc ? [kucingHit] : [], KP.filter(k => N.w[k] && N.w[k].leka > 0).map(k => siapa(k).g.userData.hit), radioHit ? [radioHit] : []), h = sinar.intersectObjects(L, false)[0]; if (!h) return; const u = h.object.userData;
+  if (u.kucing) { N.kc.st = 2; bunyi.halau(); umum('Syuh! Kucing lari'); return; } if (u.radio) return bukaRadio(); if (u.pekerja) return tegur(u.pekerja); if (u.orang) { const c = u.orang.userData.p; if (c) serah(c); return; } u.st.tap(u.nama); capai(h.point, u.st.alat); hala(u.st, 1);
 }
 let cap = null; function capai(p, alat) { cap = { p: p.clone(), t: 0 }; }
 addEventListener('keydown', e => { if (layar === 'jeda' && (e.key === 'Escape' || e.key === 'p')) return sambung(); if (layar !== 'niaga') return; if (e.key === 'ArrowRight') hala(idx + 1); else if (e.key === 'ArrowLeft') hala(idx - 1); else if (+e.key) hala(+e.key - 1); else if (e.key === ' ' && document.activeElement === kanvas) { const c = N.pel.find(bolehSerah); if (c) serah(c); } else if (e.key === 'Escape' || e.key === 'p') jeda(); });
@@ -440,7 +528,7 @@ function kemas(dt) {
   const hj = N ? N.hujan : 0; hujanM.visible = hj > .05; if (hujanM.visible) { hujanM.position.x = kamX; hujanM.material.opacity = hj * .5; const a = hujanM.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 8; if (y < 0) y += 5; a.setY(i, y); a.setY(i + 1, y + .2); } a.needsUpdate = true; } lantai.material.roughness = lerp(.92, .3, hj); lantai.material.envMapIntensity = lerp(.5, 1.5, hj);
   G.billboard.forEach(c => c.quaternion.copy(kam.quaternion)); if (N && jalan) lukisHud(); if (umT > 0 && (umT -= dt) <= 0) $('umum').classList.remove('on');
   const sr = { goreng: 0, bara: 0, didih: 0 }; if (N && jalan) stesen.forEach((s, i) => { const q = s.suara(), w = i === idx ? 1 : .28; for (const k in q) sr[k] = Math.min(1, sr[k] + q[k] * w); });
-  bunyi.latar({ ramai: (layar === 'niaga' ? .62 + Math.min(.3, N ? N.pel.length * .04 : 0) + (N && N.viral ? .25 : 0) : layar === 'tajuk' ? .3 : .3) * (1 - hj * .4), hujan: hj * .85, goreng: sr.goreng * .5, bara: sr.bara * .6, didih: sr.didih * .4, jenset: pd ? 0 : (layar === 'niaga' ? .16 : .06) * (S.naik.gen ? .4 : 1) }); bunyi.suasana(layar === 'tajuk'); if (layar !== 'jeda' && $('muat').hidden) bunyi.muzik();
+  bunyi.latar({ ramai: (layar === 'niaga' ? .62 + Math.min(.3, N ? N.pel.length * .04 : 0) + (N && N.viral ? .25 : 0) : layar === 'tajuk' ? .3 : .3) * (1 - hj * .4), hujan: hj * .85, goreng: sr.goreng * .5, bara: sr.bara * .6, didih: sr.didih * .4, jenset: pd ? 0 : (layar === 'niaga' ? .16 : .06) * (S.naik.gen ? .4 : 1) }); bunyi.suasana(layar === 'tajuk'); if (layar !== 'jeda' && $('muat').hidden && !radio.hidup()) bunyi.muzik(); if (radioM) { const q = radio.main() ? Math.sin(t * 13) : 0; radioM.scale.set(1 - q * .012, 1 + q * .025, 1); }
 }
 let akhirT = 0, purata = 16, kira = 0, henti = false;
 function gelung(t) { if (henti) return; requestAnimationFrame(gelung); const d = t - akhirT; akhirT = t; if (layar === 'muat') return; const bk = layar === 'urus' || layar === 'tutup'; if (!bk || kira % 6 === 0) { kemas(Math.min(.05, d / 1000 || .016)); ren.render(pentas, kam); } kira++;
@@ -449,7 +537,7 @@ function gelung(t) { if (henti) return; requestAnimationFrame(gelung); const d =
 /* browser hanya benarkan bunyi selepas sentuhan pertama, jadi pemain menekan sekali untuk masuk.
    Kalau bunyi dah dibenarkan (contohnya app yang diinstall), terus masuk. */
 async function masuk() {
-  const buka = () => { bunyi.mula(); $('muat').hidden = true; }; if (!bunyi.ios) bunyi.mula(); /* iPhone: tunggu sentuhan dulu */ await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if ((!c && !bunyi.ios) || c && c.state === 'running' || !S.bunyi) return buka();
+  $('radioB').innerHTML = `<img src="${ikon.radio}" alt="">`; const buka = () => { bunyi.mula(); $('muat').hidden = true; }; if (!bunyi.ios) bunyi.mula(); /* iPhone: tunggu sentuhan dulu */ await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if ((!c && !bunyi.ios) || c && c.state === 'running' || !S.bunyi) return buka();
   $('muatB').parentNode.hidden = true; $('muatT').textContent = 'Pasar Malam Simulator'; const b = $('masuk'); b.hidden = false; $('muat').onclick = buka;
 }
 async function mula(d) {
