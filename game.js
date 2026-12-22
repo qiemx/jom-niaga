@@ -24,7 +24,7 @@ const PANGKAT = [[0, 'Peniaga baru'], [300, 'Peniaga tetap'], [1000, 'Otai tapak
 const KATA = {
   minta: ['Taukeh, {x}!', 'Nak {x}, boleh?', 'Bagi {x} ya.', '{x}, bungkus!', 'Saya nak {x}.'], suka: ['Sedapnya bau!', 'Terbaik, taukeh!', 'Laju betul tangan!', 'Esok saya datang lagi.', 'Terima kasih!', 'Ini yang dicari!'], biasa: ['Terima kasih ya.', 'Okey, dapat dah.', 'Lain kali laju sikit ya.'],
   marah: ['Lama sangat, tak jadilah.', 'Saya cari gerai lain.', 'Dah kebulur saya tunggu.', 'Haih, malas nak tunggu.'], cepat: ['Lama lagi ke?', 'Perut dah berbunyi…', 'Taukeh, saya punya?'], habis: 'Habis dah? Takpelah.', silap: ['Eh, bukan ini saya pesan.', 'Yang ini orang lain punya.'],
-  laung: ['Mari mari! Panas-panas lagi!', 'Murah murah! Rasa dulu, beli kemudian!', 'Mari kak, mari bang! Lauk baru angkat!', 'Singgah singgah! Habis nanti menyesal!'],
+  laung: { umum1: 'Mari mari! Panas-panas lagi!', umum2: 'Murah murah! Rasa dulu, beli kemudian!', umum3: 'Mari kak, mari bang! Baru angkat ni!', umum4: 'Singgah singgah! Habis nanti menyesal!', apam: 'Apam balik! Apam balik panas!', lekor: 'Keropok lekor! Rangup rangup!', nasi: 'Nasi berlauk! Lauk baru masak!', kuih: 'Kuih-muih! Manis manis, sedap!', air: 'Air balang! Sejuk, segar!', satay: 'Satay! Satay! Panas atas bara!' },
 };
 const baru = () => ({ v: 1, hv: 2, hari: 1, wang: 100, rep: 12, milik: [], stok: {}, harga: {}, naik: {}, pekerja: {}, tapak: 'taman', jumlah: 0, layan: 0, rekod: 0, sejarah: [], mahir: {}, bunyi: true, muzik: true, ringan: false });
 /* P: semua perniagaan pemain. Setiap jualan ada simpanan sendiri dalam P.niaga; S ialah yang sedang dibuka.
@@ -283,7 +283,7 @@ $('tiket').onclick = e => { const b = e.target.closest('[data-c]'), c = b && N.p
 $('siap').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const s = N.siap[+b.dataset.i], c = N.pel.filter(c => c.st === 'tunggu' && c.pesan.some(t => t.lagi && t.id + ':' + t.v === s.k)).sort((a, b) => a.t - b.t)[0]; if (c) return serah(c); if (b.classList.contains('bu')) { N.siap.splice(+b.dataset.i, 1); siapKotor = tkKotor = true; bunyi.buang(); } else { b.classList.add('bu'); umum('Tiada yang pesan ini. Tekan lagi untuk buang'); setTimeout(() => b.classList.remove('bu'), 2200); } };
 $('bancuh').onclick = () => G.tambahStok(stesen[idx].id);
 $('kosong').onclick = () => { stesen[idx].kosongkan(); bunyi.buang(); };
-$('laung').onclick = () => { if (!N || N.laung > 0) return; N.laung = 14; const lg = pilihR(KATA.laung); umum(lg); bunyi.laung(lg); N.lahir = Math.min(N.lahir, .4); N.tarik = 5; };
+$('laung').onclick = () => { if (!N || N.laung > 0) return; N.laung = 14; N.giliran = (N.giliran || 0) + 1; const lg = N.giliran % 2 ? stesen[idx].id : 'umum' + (1 + Math.floor(R() * 4)); umum(KATA.laung[lg]); bunyi.laung(lg); N.jiran = 12; N.lahir = Math.min(N.lahir, .4); N.tarik = 5; };
 $('gen').onclick = () => { if (N.padam > 0 && --N.padam === 0) { $('gen').hidden = true; umum('Lampu hidup balik!'); bunyi.enjin(); } else { bunyi.tarik(); $('gen').textContent = `Tarik lagi! ${N.padam} kali`; } };
 const jeda = () => { if (layar !== 'niaga') return; layar = 'jeda'; $('henti').hidden = false; bunyi.henti(); lukisTetapan(); }, sambung = () => { layar = 'niaga'; $('henti').hidden = true; bunyi.mula(); };
 const lukisTetapan = () => { $('bunyi').textContent = 'Bunyi: ' + (S.bunyi ? 'hidup' : 'mati'); $('muzik').textContent = 'Muzik: ' + (S.muzik ? 'hidup' : 'mati'); $('grafik').textContent = 'Grafik: ' + (S.ringan ? 'ringan' : 'cantik'); $('menu').textContent = 'Menu: tukar jualan'; $('menu').dataset.y = ''; const k = Object.keys(PEKERJA).find(k => !S.pekerja[k]); $('upah').hidden = !k || !N; if (k) { $('upah').textContent = S.wang >= UPAH ? `Upah ${PEKERJA[k].nama}, RM${UPAH}` : `Upah pekerja, perlu RM${UPAH}`; $('upah').disabled = S.wang < UPAH; } };
@@ -330,6 +330,7 @@ function niaga(dt) {
   if (!N.bagiTahu && S.wang >= UPAH && !bilPekerja()) { N.bagiTahu = 1; umum('Duit cukup RM200! Boleh upah pekerja di menu jeda'); }
   N.acara = N.acara.filter(([t, n]) => { if (N.t < t) return true; ACARA[n](); return false; });
   if (N.t < TEMPOH) { N.lahir -= dt; if (N.lahir <= 0) { const ok = datang(); const s = (9.6 - S.rep / 100 * 3 - Math.min(10, S.hari) * .15) / tapakAktif().ramai / (1 + .22 * bilPekerja()) / (S.naik.lampu ? 1.18 : 1) * (N.hujan > .3 ? (S.naik.kanopi ? 1.1 : 1.75) : 1) * (N.viral ? .5 : 1) * (N.tarik ? .5 : 1); N.lahir = ok ? s * (.65 + R() * .7) : 1.6; } } else if (!N.pel.length && !N.keluar.length) return tamatNiaga();
+  N.jiran = (N.jiran ?? 9) - dt; if (N.jiran <= 0) { N.jiran = 15 + R() * 16; bunyi.jiran(stesen[idx].id); }
   if (bilPekerja()) kerjaPekerja(dt);
   for (const c of N.pel.slice()) {
     if (c.st !== 'tunggu') continue; c.t -= dt * (N.padam ? 1.5 : 1) * (N.t > TEMPOH ? 1.35 : 1); const p = c.t / c.sabar; if (p < .5 && !c.a1) { c.a1 = 1; c.g.userData.emosi(0); } if (p < .24 && !c.a2) { c.a2 = 1; c.g.userData.emosi(-1); cakap(c, pilihR(KATA.cepat)); }

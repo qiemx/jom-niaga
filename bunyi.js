@@ -8,12 +8,15 @@
    guruh   : 20120202 Bangkok Thunderstorm oleh kijjaz (CC0)
    tuang   : WATER_INTO_GLASS_CLOSE_01 oleh justingregoire (CC0)    limpah : Pouring beer into a glass oleh edhutschek (CC0)
    kucing  : cat meow oleh tuberatanka, Cat wants something oleh Jeanine2012, catAttack oleh Zabuhailo (CC0)
+   laung-* : suara dijana dengan ElevenLabs (elevenlabs.io)
    syiling, nota, qr, plastik, kertas, gelas : SFX Kit (CC0) */
 const BUNYI = tetapan => {
   /* panjang gelung dalam saat; fail ada lebihan 0.1 saat di kedua-dua hujung supaya sambungan tak berbunyi */
   const GELUNG = { ramai: 40, hujan: 21, goreng: 6, bara: 4.4, didih: 6.2, jenset: 4.6 };
   const KLIP = ['tuang', 'limpah', 'hidup', 'guruh', 'kucing1', 'kucing2', 'kucing3', 'syiling', 'syiling2', 'nota', 'qr', 'plastik', 'kertas', 'gelas'];
-  const mentah = {}; for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = fetch(`bunyi/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  const LAUNG = ['umum1', 'umum2', 'umum3', 'umum4', 'apam', 'lekor', 'nasi', 'kuih', 'air', 'satay']; KLIP.push(...LAUNG.map(n => 'laung-' + n));
+  const mentah = {}, ambil = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = ambil(`bunyi/${n}.mp3`).then(a => a || (n.startsWith('laung-') ? ambil(n + '.mp3') : null)); /* laungan boleh berada di dalam atau di luar folder bunyi */
   let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
 
   f.mula = () => {
@@ -23,10 +26,10 @@ const BUNYI = tetapan => {
     const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = 3200; bM.connect(jauh).connect(m);
     bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
     for (const n in mentah) mentah[n].then(a => a && c.decodeAudioData(a)).then(b => { if (!b) return; B[n] = b; if (GELUNG[n]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + GELUNG[n]; g.gain.value = 0; s.connect(g).connect(bL); s.start(0, .1 + R() * GELUNG[n]); L[n] = { s, g, v: 0 }; } }).catch(() => { });
-    c.resume(); try { speechSynthesis.getVoices(); } catch (e) { }
+    c.resume();
   };
   f.henti = () => { if (c && c.state === 'running') c.suspend(); };
-  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); if (!tetapan().bunyi) try { speechSynthesis.cancel(); } catch (e) { } };
+  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); };
   /* aras gelung latar, dipanggil setiap bingkai; hanya dihantar kalau berubah */
   f.latar = a => { if (!c) return; for (const n in L) { const v = a[n] || 0; if (Math.abs(v - L[n].v) > .012 || (!v && L[n].v)) { L[n].v = v; L[n].g.gain.setTargetAtTime(v, kini(), n === 'ramai' || n === 'hujan' ? .7 : .12); } } };
 
@@ -61,12 +64,16 @@ const BUNYI = tetapan => {
   f.duit = buat(tunai => { if (tunai ? main('syiling', .8, .95 + R() * .1) : main('qr', .8)) return; [1180, 1570, 2100].forEach((x, i) => nada(x, kini() + i * .07, .28, 'triangle', .13)); });
   f.marah = buat(() => { nada(300, kini(), .18, 'triangle', .12); nada(220, kini() + .16, .28, 'triangle', .12); });
   f.menang = buat(() => [523, 659, 784, 1046].forEach((x, i) => nada(x, kini() + i * .12, .4, 'triangle', .14)));
-  /* Laung: suara Bahasa Melayu telefon jika ada, kalau tidak loceng tangan peniaga */
-  f.laung = buat(teks => {
-    let s = null; try { s = speechSynthesis.getVoices().find(v => /^ms/i.test(v.lang)); } catch (e) { }
-    if (s) { const u = new SpeechSynthesisUtterance(teks); u.voice = s; u.lang = s.lang; u.rate = 1.12; u.pitch = 1.1; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+  /* Laung: suara Bahasa Melayu (fail bunyi/laung-*.mp3); loceng tangan jika fail belum dimuat */
+  f.laung = buat(kunci => {
+    if (main('laung-' + kunci, 1.05, .98 + R() * .04)) return;
     for (let i = 0; i < 6; i++) [1, 2.02, 3.01, 4.2].forEach((k, j) => nada(880 * k * (i % 2 ? 1.03 : 1), kini() + i * .13, .45 / (j + 1), 'sine', .13 / (j + 1)));
   });
+  /* peniaga lain melaung dari jauh */
+  f.jiran = kecuali => {
+    const L = LAUNG.filter(n => n !== kecuali), x = main('laung-' + L[Math.floor(R() * L.length)], .13 + R() * .06, .95 + R() * .1); if (!x) return;
+    const a = c.createBiquadFilter(), b = c.createBiquadFilter(); a.type = 'highpass'; a.frequency.value = 480; b.type = 'lowpass'; b.frequency.value = 2600; x.s.disconnect(); x.s.connect(a).connect(b).connect(x.g); /* sayup, macam pembesar suara */
+  };
 
   /* ---- kejadian ---- */
   f.meow = buat(() => main(R() < .6 ? 'kucing1' : 'kucing2', .8)); f.halau = buat(() => main('kucing3', .55));

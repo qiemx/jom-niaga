@@ -38,9 +38,10 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 <style>
 #muat{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--merah);color:#fff;text-align:center;padding:24px;z-index:30}
 #muat h1{font-size:44px;color:var(--kuning)}
+#kredit{position:absolute;left:0;right:0;bottom:18px;font:700 14px/1.3 Nunito,sans-serif;opacity:.85}
 #muat i{display:block;width:220px;height:12px;border-radius:9px;background:var(--gelap);overflow:hidden}#muat i b{display:block;height:100%;width:8%;background:var(--kuning)}
 </style>
-<div id="muat"><h1>Jom Niaga!</h1><p id="muatT" style="margin:0">Pasang kanopi…</p><i><b id="muatB"></b></i><button class="btn" id="masuk" hidden>Tekan untuk masuk</button></div>
+<div id="muat"><h1>Jom Niaga!</h1><p id="muatT" style="margin:0">Pasang kanopi…</p><i><b id="muatB"></b></i><button class="btn" id="masuk" hidden>Tekan untuk masuk</button><small id="kredit">Suara laungan: elevenlabs.io</small></div>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;z-index:3}
@@ -136,7 +137,7 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 .kaki{position:fixed;left:0;right:0;bottom:0;background:var(--hitam);color:#fff;padding:10px 16px max(12px,env(safe-area-inset-bottom));z-index:2}.kaki .d{display:flex;gap:14px;align-items:center;justify-content:space-between}.kaki b{font:400 24px/1.05 var(--fon);color:var(--kuning);display:block}.kaki span{font-size:14px}
 .resit{display:grid;grid-template-columns:1fr auto;gap:0;font-size:17px;border-top:2px solid var(--hitam)}.resit>*{padding:9px 0;border-bottom:1px dashed #cdbd9f}.resit>:nth-child(even){font:400 18px/1.4 var(--fon);text-align:right}.resit .j{font:400 26px/1.2 var(--fon);border-bottom:0}
 .ulas{display:grid;gap:8px;padding:0;margin:0;list-style:none}.ulas li{display:flex;gap:10px;align-items:center;background:#fff;border:3px solid var(--garis);border-radius:14px;padding:6px 12px 6px 6px;line-height:1.3}.ulas img{width:50px;height:50px;flex:none}
-.tengah{display:grid;place-items:center;background:rgba(20,10,8,.72);padding:16px}.tengah>div{background:var(--kertas);border-radius:20px;padding:24px;display:grid;gap:12px;width:min(100%,340px);text-align:center;border-top:12px solid var(--merah)}.tengah h2{font-size:32px}.tengah p{margin:0}
+.tengah{display:grid;place-items:center;background:rgba(20,10,8,.72);padding:16px}.tengah>div{background:var(--kertas);border-radius:20px;padding:24px;display:grid;gap:12px;width:min(100%,340px);text-align:center;border-top:12px solid var(--merah)}.tengah h2{font-size:32px}.tengah p{margin:0}.kr{font:700 13px/1.3 Nunito,sans-serif;color:#6a5c4a;grid-column:1/-1}
 .satu{display:grid;max-width:260px;margin:0 auto}.grid6 small{display:block;font:700 13px/1.2 Nunito,sans-serif;opacity:.75;margin-top:2px}#pilih p{min-height:22px}
 .pautan{background:none;color:#fff;min-height:44px;margin-top:4px;font:700 14px/1.2 Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .nota{margin:10px 0 0;font-size:15px}
@@ -154,7 +155,7 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 </div>
 <div id="urus" class="skrin" hidden></div>
 <div id="tutup" class="skrin" hidden></div>
-<div id="henti" class="skrin tengah" hidden><div><h2>Rehat sekejap</h2><p>Pelanggan tunggu, dapur berhenti.</p><button class="btn m" id="sambung">Sambung berniaga</button><button class="btn p" id="bunyi">Bunyi: hidup</button><button class="btn p" id="muzik">Muzik: hidup</button><button class="btn p" id="grafik">Grafik: cantik</button><button class="btn" id="upah" hidden></button><button class="btn p" id="awal">Tutup gerai awal</button><button class="btn p" id="menu">Menu utama</button></div></div>
+<div id="henti" class="skrin tengah" hidden><div><h2>Rehat sekejap</h2><p>Pelanggan tunggu, dapur berhenti.</p><button class="btn m" id="sambung">Sambung berniaga</button><button class="btn p" id="bunyi">Bunyi: hidup</button><button class="btn p" id="muzik">Muzik: hidup</button><button class="btn p" id="grafik">Grafik: cantik</button><button class="btn" id="upah" hidden></button><button class="btn p" id="awal">Tutup gerai awal</button><button class="btn p" id="menu">Menu utama</button><small class="kr">Suara laungan: elevenlabs.io</small></div></div>
 
 <style>
 #pasang{position:absolute;right:12px;bottom:auto;top:10px;z-index:2;min-height:44px;font-size:16px;padding:8px 16px}
