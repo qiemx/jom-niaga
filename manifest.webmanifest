@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Jom Niaga! Pasar Malam Simulator",
+  "short_name": "Jom Niaga!",
+  "description": "Simulator berniaga di pasar malam Malaysia",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#d8322b",
+  "theme_color": "#d8322b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,82 @@
+'use strict';
+/* bunyi.js: rakaman sebenar dalam folder bunyi/, ditambah kesan yang dijana dengan Web Audio.
+   Sumber rakaman (diolah dan digabung):
+   ramai   : crowded-bar, crowd, restaurant (projek Moodist; Pixabay Content License / CC0), Restaurant Ambiance oleh stephan (domain awam)
+   hujan   : rain-on-tent (Moodist)            goreng : heavy-rain (Moodist) ditapis + Fire Crackling 01 oleh kingsrow, Fire_Loop oleh ReadeOnly (CC0)
+   didih   : boiling-water (Moodist)           bara   : Burning Fire oleh Vurca (CC0)
+   jenset  : engine2_idle_loop2, engine2_up oleh ReadeOnly (CC0)
+   guruh   : 20120202 Bangkok Thunderstorm oleh kijjaz (CC0)
+   tuang   : WATER_INTO_GLASS_CLOSE_01 oleh justingregoire (CC0)    limpah : Pouring beer into a glass oleh edhutschek (CC0)
+   kucing  : cat meow oleh tuberatanka, Cat wants something oleh Jeanine2012, catAttack oleh Zabuhailo (CC0)
+   syiling, nota, qr, plastik, kertas, gelas : SFX Kit (CC0) */
+const BUNYI = tetapan => {
+  /* panjang gelung dalam saat; fail ada lebihan 0.1 saat di kedua-dua hujung supaya sambungan tak berbunyi */
+  const GELUNG = { ramai: 40, hujan: 21, goreng: 6, bara: 4.4, didih: 6.2, jenset: 4.6 };
+  const KLIP = ['tuang', 'limpah', 'hidup', 'guruh', 'kucing1', 'kucing2', 'kucing3', 'syiling', 'syiling2', 'nota', 'qr', 'plastik', 'kertas', 'gelas'];
+  const mentah = {}; for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = fetch(`bunyi/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  let c, m, bL, bK, bM, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
+
+  f.mula = () => {
+    if (c) { if (c.state !== 'running') c.resume(); return; }
+    try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    m = c.createGain(); m.gain.value = tetapan().bunyi ? 1 : 0; const had = c.createDynamicsCompressor(); had.threshold.value = -12; had.ratio.value = 5; m.connect(had).connect(c.destination);
+    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? 1 : 0; const jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = 3200; bM.connect(jauh).connect(m);
+    bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+    for (const n in mentah) mentah[n].then(a => a && c.decodeAudioData(a)).then(b => { if (!b) return; B[n] = b; if (GELUNG[n]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + GELUNG[n]; g.gain.value = 0; s.connect(g).connect(bL); s.start(0, .1 + R() * GELUNG[n]); L[n] = { s, g, v: 0 }; } }).catch(() => { });
+    c.resume(); try { speechSynthesis.getVoices(); } catch (e) { }
+  };
+  f.henti = () => { if (c && c.state === 'running') c.suspend(); };
+  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? 1 : 0, kini(), .1); if (!tetapan().bunyi) try { speechSynthesis.cancel(); } catch (e) { } };
+  /* aras gelung latar, dipanggil setiap bingkai; hanya dihantar kalau berubah */
+  f.latar = a => { if (!c) return; for (const n in L) { const v = a[n] || 0; if (Math.abs(v - L[n].v) > .012 || (!v && L[n].v)) { L[n].v = v; L[n].g.gain.setTargetAtTime(v, kini(), n === 'ramai' || n === 'hujan' ? .7 : .12); } } };
+
+  const main = (n, v = 1, laju = 1, t = 0, o = {}) => {
+    if (!hidup() || !B[n]) return null; const s = c.createBufferSource(), g = c.createGain(), w = kini() + t; s.buffer = B[n]; s.playbackRate.value = laju; g.gain.setValueAtTime(v, w); if (o.lama) { g.gain.setValueAtTime(v, w + o.lama * .25); g.gain.exponentialRampToValueAtTime(.001, w + o.lama); }
+    s.connect(g).connect(bK); if (o.gelung) s.loop = true; s.start(w, o.dari || 0); if (o.lama) s.stop(w + o.lama + .02); return { s, g };
+  };
+  const nada = (hz, t, d, j = 'sine', v = .16, ke, bas) => { if (!hidup()) return; const o = c.createOscillator(), g = c.createGain(); o.type = j; o.frequency.setValueAtTime(hz, t); if (ke) o.frequency.exponentialRampToValueAtTime(ke, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(bas || bK); o.start(t); o.stop(t + d + .02); };
+  const desir = (t, d, fr, v, j = 'bandpass', bas) => { if (!hidup()) return; const s = c.createBufferSource(), a = c.createBiquadFilter(), g = c.createGain(); s.buffer = bising; s.loop = true; a.type = j; a.frequency.value = fr; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + d * .15); g.gain.exponentialRampToValueAtTime(.0005, t + d); s.connect(a).connect(g).connect(bas || bK); s.start(t, R() * 1.5); s.stop(t + d + .02); };
+  const buat = g => (...a) => { if (hidup()) g(...a); };
+
+  /* ---- dapur ---- */
+  f.desis = buat(() => { if (!main('goreng', 1.05, .95 + R() * .15, 0, { lama: 1.5, dari: .1 + R() * 4 })) desir(kini(), .7, 4200, .28, 'highpass'); });
+  f.tabur = buat(() => { for (let i = 0; i < 7; i++) desir(kini() + i * .035 + R() * .015, .045, 2200 + R() * 2600, .16); });
+  f.kipas = buat(() => { for (let i = 0; i < 7; i++) desir(kini() + i * .24, .2, 420 + (i % 2) * 220, .42); });
+  f.ting = buat(() => { [1, 2.76, 5.4].forEach((k, i) => nada(1180 * k, kini(), .5 / (i + 1), 'sine', .11 / (i + 1))); });
+  f.pop = buat(() => nada(300 + R() * 60, kini(), .07, 'sine', .16, 520));
+  f.buang = buat(() => { nada(150, kini(), .16, 'sine', .28, 60); desir(kini(), .14, 700, .25); });
+  f.bungkus = buat(id => { if (id === 'air') { for (let i = 0; i < 4; i++) main('gelas', .22 + R() * .15, 1.5 + R() * .9, i * .07 + R() * .03); } else if (id === 'kuih') main('plastik', .5, 1.1); else { main('kertas', .75, .9 + R() * .2); main('kertas', .5, 1.15, .16); } });
+  f.serah = buat(() => main('plastik', .6, .9 + R() * .25));
+
+  /* ---- tuang air: nada naik apabila cawan makin penuh ---- */
+  f.tuangMula = buat(id => {
+    f.tuangHenti(id, 1); const x = main('tuang', .0001, .9); if (!x) return; const t = kini(), p = c.createBiquadFilter(); p.type = 'peaking'; p.Q.value = 2.2; p.gain.value = 9; p.frequency.setValueAtTime(420, t); p.frequency.exponentialRampToValueAtTime(1900, t + 3.1); x.s.disconnect(); x.s.connect(p).connect(x.g); x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(.0001, t); x.g.gain.linearRampToValueAtTime(.4, t + .06); x.g.gain.linearRampToValueAtTime(.27, t + 3.1); x.s.playbackRate.setValueAtTime(.9, t); x.s.playbackRate.linearRampToValueAtTime(1.3, t + 3.1); x.s.loop = true; x.s.loopStart = 1; tuang[id] = x;
+  });
+  f.tuangHenti = (id, senyap) => { const x = tuang[id]; if (!x) return; delete tuang[id]; const t = kini(); x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, .025); x.s.stop(t + .25); if (!senyap) [0.16, .34, .62].forEach((d, i) => nada(760 + R() * 500, t + d, .06, 'sine', .09 - i * .025, 1700 + R() * 500)); };
+  f.tuangHabis = () => { for (const k in tuang) f.tuangHenti(k, 1); };
+  f.limpah = buat(() => { main('limpah', .9, 1.05); });
+
+  /* ---- duit dan pelanggan ---- */
+  f.nota = buat(() => main('nota', .8, 1));
+  f.duit = buat(tunai => { if (tunai ? main('syiling', .8, .95 + R() * .1) : main('qr', .8)) return; [1180, 1570, 2100].forEach((x, i) => nada(x, kini() + i * .07, .28, 'triangle', .13)); });
+  f.marah = buat(() => { nada(300, kini(), .18, 'triangle', .12); nada(220, kini() + .16, .28, 'triangle', .12); });
+  f.menang = buat(() => [523, 659, 784, 1046].forEach((x, i) => nada(x, kini() + i * .12, .4, 'triangle', .14)));
+  /* Laung: suara Bahasa Melayu telefon jika ada, kalau tidak loceng tangan peniaga */
+  f.laung = buat(teks => {
+    let s = null; try { s = speechSynthesis.getVoices().find(v => /^ms/i.test(v.lang)); } catch (e) { }
+    if (s) { const u = new SpeechSynthesisUtterance(teks); u.voice = s; u.lang = s.lang; u.rate = 1.12; u.pitch = 1.1; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); return; }
+    for (let i = 0; i < 6; i++) [1, 2.02, 3.01, 4.2].forEach((k, j) => nada(880 * k * (i % 2 ? 1.03 : 1), kini() + i * .13, .45 / (j + 1), 'sine', .13 / (j + 1)));
+  });
+
+  /* ---- kejadian ---- */
+  f.meow = buat(() => main(R() < .6 ? 'kucing1' : 'kucing2', .8)); f.halau = buat(() => main('kucing3', .55));
+  f.guruh = buat(() => { main('guruh', 1.1); main('guruh', .5, .8, 9 + R() * 8); });
+  f.padam = buat(() => { const x = main('hidup', .8, 1, 0, { lama: 1.6 }); if (x) { x.s.playbackRate.setValueAtTime(1, kini()); x.s.playbackRate.exponentialRampToValueAtTime(.25, kini() + 1.4); } });
+  f.tarik = buat(() => { desir(kini(), .32, 1500, .5); const x = main('hidup', .8, .7, .16, { lama: .5 }); if (!x) nada(90, kini() + .1, .3, 'sawtooth', .15, 60); });
+  f.enjin = buat(() => main('hidup', .9));
+
+  /* ---- rentak kompang dan melodi dari pembesar suara gerai sebelah ---- */
+  const mel = [392, 0, 440, 494, 587, 0, 494, 440, 392, 0, 330, 392, 440, 0, 0, 0, 494, 0, 587, 659, 587, 0, 494, 440, 392, 440, 330, 0, 294, 0, 0, 0];
+  f.muzik = () => { if (!hidup() || !tetapan().muzik || c.state !== 'running') return; const p = .21; if (nxt < kini()) nxt = kini() + .05; while (nxt < kini() + .35) { const i = seq % 32; if ([0, 3, 6].includes(i % 8)) nada(135, nxt, .16, 'sine', .1, 70, bM); if ([2, 4, 7].includes(i % 8)) desir(nxt, .05, 1700, .06, 'bandpass', bM); if (mel[i] && seq % 128 < 64) { nada(mel[i], nxt, .34, 'triangle', .04, 0, bM); nada(mel[i] * 2, nxt, .16, 'sine', .014, 0, bM); } seq++; nxt += p; } };
+  f.uji = () => ({ c, B, L, tuang, keluar: m }); return f;
+};
