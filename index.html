@@ -85,7 +85,6 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 #bancuh{flex:none;width:112px;border-radius:14px;background:var(--kuning);font:400 15px/1.05 var(--fon);box-shadow:0 4px 0 #b98a00;position:relative;overflow:hidden;padding:4px 5px}#bancuh i{position:absolute;inset:0;background:rgba(29,21,18,.28);transform-origin:right;transform:scaleX(0)}#bancuh b,#bancuh small{display:block;position:relative;font-weight:400}#bancuh small{font:800 13px/1.15 Nunito,sans-serif;margin-top:3px}#bancuh.gesa{animation:denyut2 .6s infinite alternate}@keyframes denyut2{to{background:#fff9b0}}
 #kosong{align-self:center;justify-self:center}
 @media(min-width:720px){#tab button{font-size:14px;height:70px}#tab img{width:52px;height:44px}.tk{width:124px}#petua{font-size:16px}}
-@media(max-height:520px){.bawah{max-width:none;gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-bottom:8px}#petua,#baki,#gen{grid-column:1/-1}#baki{justify-self:center;padding:8px 12px}#tab button{height:50px;font-size:12px}#tab img{width:36px;height:27px}#petua{padding-block:3px;min-height:0;font-size:14px}#siap{min-height:50px;font-size:13px}#tiket{padding:8px 12px 6px;margin-left:0}.tk{width:104px;border-top-width:5px}.tk .n img{display:none}.tk .o{min-height:28px;flex-wrap:nowrap}.it img{width:22px;height:22px}#umum{font-size:15px;padding:6px 14px}}
 </style>
 <div id="hud" hidden>
   <div class="atas">
@@ -146,6 +145,30 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 .bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;border-bottom:2px solid var(--hitam);height:98px}.bar span{display:grid;justify-items:center;gap:2px}.bar i{display:block;width:100%;background:var(--merah);border-radius:5px 5px 0 0;order:2}.bar b{font:400 14px/1 var(--fon)}.bar em{order:-1;font:700 13px/1 Nunito,sans-serif;color:#6a5c4a}.rk .btn{margin-top:6px}
 .satuT{flex:1;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 8px;border-radius:14px;background:rgba(255,250,240,.94);box-shadow:0 4px 0 rgba(0,0,0,.35);font:400 17px/1 var(--fon)}.satuT span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.satuT b{font-weight:400}.satuT.hb b{color:var(--merah)}#tab .satuT img{width:42px;height:36px;object-fit:cover}#tab .satuT .wj{width:38px;height:38px}
 @media(max-height:520px){.grid6 small{display:none}.pautan{margin-top:0}}
+@media(max-height:520px) and (orientation:landscape){
+.tengah{padding:8px}.tengah>div{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,660px);padding:12px 18px;gap:9px;border-top-width:7px}.tengah h2,.tengah p{grid-column:1/-1}.tengah h2{font-size:24px}.tengah p{font-size:14px}.tengah .btn{font-size:16px;min-height:46px;padding:4px 8px}
+#hud{display:block;--sisi:222px;--tk:max(8px,env(safe-area-inset-left));--tn:max(8px,env(safe-area-inset-right))}
+.atas{position:absolute;left:var(--tk);right:var(--tn);top:6px;width:auto;max-width:none;padding:0;gap:6px;z-index:2}
+.atas .kad{height:40px;display:flex;align-items:center;font-size:16px;padding:0 10px}#wang{justify-content:center;min-width:92px}
+.atas #jam{flex:none;display:grid;align-content:center;width:124px;font-size:13px;gap:3px;margin-right:auto}.ikon{width:44px;height:40px}
+#ruang{position:absolute;inset:0}#umum{top:4px;font-size:15px;padding:6px 14px;max-width:calc(100vw - 480px)}
+.cakap{font-size:13px;padding:3px 10px;border-radius:11px;max-width:220px}.cakap.dw{transform:translate(-50%,0)}.cakap.dw::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
+#tiket{position:absolute;left:var(--tk);top:52px;bottom:64px;width:var(--sisi);margin:0;padding:0 0 4px;flex-wrap:wrap;align-content:flex-start;gap:6px;overflow:hidden auto;touch-action:pan-y;z-index:2}
+.tk{width:108px;padding:0 5px 5px;border-top-width:5px;border-radius:5px 5px 10px 10px;box-shadow:0 3px 0 rgba(0,0,0,.35);animation:none}.tk .n{font-size:12px;padding-top:2px}.tk .n img{display:none}.tk .o{min-height:26px;flex-wrap:nowrap;gap:1px;padding:1px 0 3px}.it{font-size:12px;padding:0 2px 0 0}.it img{width:22px;height:22px}.tk>i{height:5px}
+.tk.ada::after{right:2px;top:2px;font-size:12px;padding:2px 6px;border-radius:6px;animation:none}
+.bawah,.baris{display:contents}
+#siap{position:absolute;left:var(--tk);bottom:8px;width:var(--sisi);height:48px;min-height:0;padding:2px 8px;z-index:2}#siap button{width:42px;height:42px}#siap button img{width:40px;height:40px}#siap span{font-size:13px}
+#petua{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100vw - 484px);min-height:0;padding:4px 14px;font-size:14px;width:max-content}
+#tab{position:absolute;right:var(--tn);bottom:8px;width:var(--sisi);gap:4px;z-index:2}#tab button{height:48px;font-size:11px;border-radius:11px}#tab img{width:34px;height:25px}#tab .satuT{height:48px;font-size:15px;gap:5px;padding:0 10px 0 6px}#tab .satuT img{width:36px;height:30px}#tab .satuT .wj{width:28px;height:30px}
+#laung{position:absolute;right:var(--tn);bottom:64px;width:84px;height:48px;z-index:2}
+#bancuh{position:absolute;right:calc(var(--tn) + 92px);bottom:64px;width:130px;height:48px;z-index:2}
+#hud #kosong{position:absolute;right:var(--tn);bottom:120px;width:84px;min-height:0;height:42px;padding:4px;font-size:16px;z-index:2}
+#hud #tegur{position:absolute;right:var(--tn);top:52px;width:var(--sisi);min-height:0;height:42px;padding:4px;font-size:18px;z-index:2}
+#hud #gen{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:3}
+#baki{position:absolute;right:var(--tn);bottom:120px;width:var(--sisi);padding:6px 8px 9px;gap:6px;border-top-width:5px;border-radius:12px;z-index:3}#baki p{font-size:14px;line-height:1.2;gap:6px}#baki p img{width:32px;height:32px}#baki div{gap:5px}#baki .btn{min-height:44px;font-size:16px;padding:2px}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:740px){#hud{--sisi:196px}.tk{width:95px}.atas #jam{width:98px}#wang{min-width:0}#bancuh{right:var(--tn);bottom:120px;width:112px}#hud #kosong{right:calc(var(--tn) + 92px);bottom:64px}}
+
 </style>
 <div id="tajuk" class="skrin" hidden>
   <button class="btn" id="pasang" hidden>Install app</button>
