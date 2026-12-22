@@ -40,7 +40,7 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 #muat h1{font-size:44px;color:var(--kuning)}
 #muat i{display:block;width:220px;height:12px;border-radius:9px;background:var(--gelap);overflow:hidden}#muat i b{display:block;height:100%;width:8%;background:var(--kuning)}
 </style>
-<div id="muat"><h1>Jom Niaga!</h1><p id="muatT" style="margin:0">Pasang kanopi…</p><i><b id="muatB"></b></i></div>
+<div id="muat"><h1>Jom Niaga!</h1><p id="muatT" style="margin:0">Pasang kanopi…</p><i><b id="muatB"></b></i><button class="btn" id="masuk" hidden>Tekan untuk masuk</button></div>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;z-index:3}
@@ -107,7 +107,9 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 <style>
 .skrin{position:fixed;inset:0;z-index:10;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #tajuk{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(20px,6vh,60px) 16px 22px;gap:16px;background:linear-gradient(transparent 45%,rgba(20,10,8,.78) 78%)}
+#suis{position:absolute;left:12px;top:10px;z-index:2}#suis .x,#suis.mati .g{display:none}#suis.mati .x{display:inline}
 .sepanduk{background:var(--merah);color:#fff;border:6px solid var(--kuning);border-radius:10px;padding:16px 26px 18px;box-shadow:0 8px 0 rgba(0,0,0,.4);transform:rotate(-1.5deg)}
+#tajuk .sepanduk{margin-top:36px}@media(max-height:520px){#tajuk .sepanduk{margin-top:0}}@media(min-width:720px) and (min-height:521px){#tajuk .sepanduk{margin-top:0}}
 .sepanduk h1{white-space:nowrap;font-size:clamp(44px,15vw,92px);color:var(--kuning);-webkit-text-stroke:0}
 .sepanduk p{margin:8px 0 0;font:400 clamp(20px,5.8vw,32px)/1.1 var(--fon)}
 #pilih{width:100%;max-width:760px;color:#fff}
@@ -146,6 +148,7 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 </style>
 <div id="tajuk" class="skrin" hidden>
   <button class="btn" id="pasang" hidden>Install app</button>
+  <button class="ikon" id="suis" aria-label="Matikan bunyi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4.500V4.500L7 9z"/><path class="g" d="M15 8.500a5 5 0 0 1 0 7M17.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="#1d1512" stroke-width="2" stroke-linecap="round"/><path class="x" d="M15.500 9l6 6m0-6l-6 6" fill="none" stroke="#d8322b" stroke-width="2.400" stroke-linecap="round"/></svg></button>
   <div class="sepanduk"><h1>Jom Niaga!</h1><p>Pasar Malam Simulator</p></div>
   <div id="pilih"></div>
 </div>
@@ -155,8 +158,7 @@ h1,h2,h3,.f{font-family:var(--fon);font-weight:400;line-height:1.08;margin:0}
 
 <style>
 #pasang{position:absolute;right:12px;bottom:auto;top:10px;z-index:2;min-height:44px;font-size:16px;padding:8px 16px}
-#pasang:not([hidden])+.sepanduk{margin-top:44px}
-@media(max-height:520px){#pasang:not([hidden])+.sepanduk{margin-top:0}}
+
 </style>
 <div id="caraIos" class="skrin tengah" style="z-index:20" hidden><div><h2>Install di iPhone</h2><p>Dalam Safari, tekan butang Kongsi (kotak dengan anak panah ke atas).</p><p>Pilih "Tambah ke Skrin Utama" atau "Add to Home Screen", kemudian tekan Tambah.</p><button class="btn m" id="caraTutup">Faham</button></div></div>
 <script src="lib/three.min.js"></script>

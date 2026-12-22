@@ -14,19 +14,19 @@ const BUNYI = tetapan => {
   const GELUNG = { ramai: 40, hujan: 21, goreng: 6, bara: 4.4, didih: 6.2, jenset: 4.6 };
   const KLIP = ['tuang', 'limpah', 'hidup', 'guruh', 'kucing1', 'kucing2', 'kucing3', 'syiling', 'syiling2', 'nota', 'qr', 'plastik', 'kertas', 'gelas'];
   const mentah = {}; for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = fetch(`bunyi/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
-  let c, m, bL, bK, bM, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
+  let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
 
   f.mula = () => {
     if (c) { if (c.state !== 'running') c.resume(); return; }
     try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     m = c.createGain(); m.gain.value = tetapan().bunyi ? 1 : 0; const had = c.createDynamicsCompressor(); had.threshold.value = -12; had.ratio.value = 5; m.connect(had).connect(c.destination);
-    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? 1 : 0; const jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = 3200; bM.connect(jauh).connect(m);
+    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = 3200; bM.connect(jauh).connect(m);
     bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
     for (const n in mentah) mentah[n].then(a => a && c.decodeAudioData(a)).then(b => { if (!b) return; B[n] = b; if (GELUNG[n]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + GELUNG[n]; g.gain.value = 0; s.connect(g).connect(bL); s.start(0, .1 + R() * GELUNG[n]); L[n] = { s, g, v: 0 }; } }).catch(() => { });
     c.resume(); try { speechSynthesis.getVoices(); } catch (e) { }
   };
   f.henti = () => { if (c && c.state === 'running') c.suspend(); };
-  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? 1 : 0, kini(), .1); if (!tetapan().bunyi) try { speechSynthesis.cancel(); } catch (e) { } };
+  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); if (!tetapan().bunyi) try { speechSynthesis.cancel(); } catch (e) { } };
   /* aras gelung latar, dipanggil setiap bingkai; hanya dihantar kalau berubah */
   f.latar = a => { if (!c) return; for (const n in L) { const v = a[n] || 0; if (Math.abs(v - L[n].v) > .012 || (!v && L[n].v)) { L[n].v = v; L[n].g.gain.setTargetAtTime(v, kini(), n === 'ramai' || n === 'hujan' ? .7 : .12); } } };
 
@@ -75,8 +75,23 @@ const BUNYI = tetapan => {
   f.tarik = buat(() => { desir(kini(), .32, 1500, .5); const x = main('hidup', .8, .7, .16, { lama: .5 }); if (!x) nada(90, kini() + .1, .3, 'sawtooth', .15, 60); });
   f.enjin = buat(() => main('hidup', .9));
 
-  /* ---- rentak kompang dan melodi dari pembesar suara gerai sebelah ---- */
-  const mel = [392, 0, 440, 494, 587, 0, 494, 440, 392, 0, 330, 392, 440, 0, 0, 0, 494, 0, 587, 659, 587, 0, 494, 440, 392, 440, 330, 0, 294, 0, 0, 0];
-  f.muzik = () => { if (!hidup() || !tetapan().muzik || c.state !== 'running') return; const p = .21; if (nxt < kini()) nxt = kini() + .05; while (nxt < kini() + .35) { const i = seq % 32; if ([0, 3, 6].includes(i % 8)) nada(135, nxt, .16, 'sine', .1, 70, bM); if ([2, 4, 7].includes(i % 8)) desir(nxt, .05, 1700, .06, 'bandpass', bM); if (mel[i] && seq % 128 < 64) { nada(mel[i], nxt, .34, 'triangle', .04, 0, bM); nada(mel[i] * 2, nxt, .16, 'sine', .014, 0, bM); } seq++; nxt += p; } };
+  /* ---- lagu: melodi akordion, bes dan rentak kompang. Penuh di menu utama, sayup dari pembesar suara jiran semasa berniaga ---- */
+  const MEL = [392, 0, 494, 587, 0, 494, 587, 659, 587, 0, 494, 440, 392, 0, 0, 0, 440, 0, 494, 587, 0, 494, 440, 392, 440, 0, 330, 0, 294, 0, 0, 0,
+    587, 0, 659, 784, 0, 659, 587, 494, 659, 0, 587, 494, 440, 0, 0, 0, 392, 440, 494, 0, 587, 0, 494, 440, 392, 0, 330, 294, 392, 0, 0, 0];
+  const BES = [98, 131, 98, 73.4, 98, 82.4, 73.4, 98], AKOR = [[392, 494], [330, 523], [392, 494], [370, 440], [392, 494], [330, 494], [370, 440], [392, 494]];
+  const akordion = (hz, t, d, v) => { const g = c.createGain(), a = c.createBiquadFilter(); a.type = 'lowpass'; a.frequency.value = 2400; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v * .8, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); for (const q of [-7, 6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.detune.value = q; o.connect(a); o.start(t); o.stop(t + d + .02); } a.connect(g).connect(bM); };
+  f.suasana = diTajuk => { if (!c || diTajuk === tajuk) return; tajuk = diTajuk; const t = kini(); jauh.frequency.setTargetAtTime(tajuk ? 7500 : 2600, t, .4); if (tetapan().muzik) bM.gain.setTargetAtTime(tajuk ? 2.3 : .75, t, .4); if (tajuk) { seq = 0; nxt = t + .1; } };
+  f.muzik = () => {
+    if (!hidup() || !tetapan().muzik || c.state !== 'running') return; const p = .2; if (nxt < kini()) nxt = kini() + .05;
+    while (nxt < kini() + .4) {
+      const i = seq % 64, b = i % 8, bar = i >> 3, isi = tajuk || seq % 192 < 128;
+      if (b === 0 || b === 3 || b === 6) nada(140, nxt, .17, 'sine', .13, 68, bM); if (b === 2 || b === 4 || b === 7) desir(nxt, .055, 1750, .075, 'bandpass', bM); if (b % 2) desir(nxt, .03, 6500, .018, 'highpass', bM);
+      if (isi) {
+        if (b === 0 || b === 4) nada(BES[bar] * (b ? 1.5 : 1), nxt, .36, 'triangle', .13, 0, bM); if (tajuk && (b === 2 || b === 6)) for (const h of AKOR[bar]) akordion(h / 2, nxt, .16, .016);
+        if (MEL[i]) { let n = 1; while (n < 4 && i + n < 64 && !MEL[i + n]) n++; akordion(MEL[i], nxt, p * n * .92, .04); }
+      }
+      seq++; nxt += p;
+    }
+  };
   f.uji = () => ({ c, B, L, tuang, keluar: m }); return f;
 };

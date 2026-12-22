@@ -54,7 +54,7 @@ const pangkat = () => PANGKAT.filter(p => S.jumlah >= p[0]).pop()[1];
 const bunyi = BUNYI(() => S);
 
 /* ---------- pentas 3D ---------- */
-const kanvas = $('kanvas'), ren = new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const kanvas = $('kanvas'), ren = (() => { try { return new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { $('muatT').textContent = 'Peranti atau browser ini tak menyokong grafik 3D (WebGL). Cuba buka dalam Chrome atau Safari yang terkini.'; $('muatB').parentNode.hidden = true; throw e; } })();
 ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.LinearToneMapping; ren.toneMappingExposure = .7; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
 const pentas = new T.Scene(), kam = new T.PerspectiveCamera(60, 1, .05, 140); pentas.fog = new T.Fog(C('#4a3d4a'), 9, 46);
 const hemi = new T.HemisphereLight(C('#ffd9b0'), C('#5a4038'), .5), lampu = new T.DirectionalLight(C('#ffe3b8'), 1.55); lampu.castShadow = true; lampu.shadow.mapSize.set(1024, 1024); Object.assign(lampu.shadow.camera, { left: -1.7, right: 1.7, top: 1.8, bottom: -1.5, near: .5, far: 7 }); lampu.shadow.bias = -.0012; lampu.shadow.normalBias = .012; lampu.shadow.radius = 3; pentas.add(hemi, lampu, lampu.target);
@@ -219,12 +219,14 @@ function tamatNiaga() {
 /* ---------- skrin ---------- */
 function tunjuk(l) { layar = l; for (const k of ['tajuk', 'urus', 'tutup']) $(k).hidden = k !== l; $('hud').hidden = l !== 'niaga'; $('henti').hidden = true; if (l === 'urus') { lukisUrus(); $('urus').scrollTop = 0; } if (l === 'tajuk') lukisTajuk(); if (l === 'tutup') $('tutup').scrollTop = 0; }
 const ikJ = id => ikon[id + ':' + D[id].ikon];
+const lukisSuis = () => { const m = S.bunyi; $('suis').setAttribute('aria-pressed', m); $('suis').setAttribute('aria-label', m ? 'Matikan bunyi' : 'Hidupkan bunyi'); $('suis').classList.toggle('mati', !m); };
+$('suis').onclick = () => { S.bunyi = !S.bunyi; bunyi.mula(); bunyi.suis(); simpan(); lukisSuis(); };
 function lukisTajuk() {
   const id = P.aktif, ada = !!P.niaga[id], n = Object.keys(P.niaga).length;
   $('pilih').innerHTML = `<h2>${n ? 'Pilih jualan' : 'Pilih jualan pertama anda'}</h2><div class="grid6">${IDS.map(i => { const q = P.niaga[i]; return `<button data-j="${i}" class="${i === id ? 'a' : ''}" aria-pressed="${i === id}"><img src="${ikJ(i)}" alt="">${D[i].nama}<small>${q ? `Hari ${q.hari}` : 'Belum mula'}</small></button>`; }).join('')}</div>
   <p>${ada ? `${D[id].nama}: ${rm(S.wang)} di tangan, ${bintang().toFixed(1)} bintang, ${pangkat().toLowerCase()}` : `${D[id].nama}: ${D[id].ket.toLowerCase()}. Modal permulaan ${rm(100)}`}</p>
   <div class="${n ? 'dua' : 'satu'}">${n ? '<button class="btn p" id="bRekod">Rekod jualan</button>' : ''}<button class="btn" id="mula">${ada ? 'Sambung' : 'Mula berniaga'}</button></div>${ada ? `<button class="pautan" id="semula">Mula semula ${D[id].nama.toLowerCase()} dari hari pertama</button>` : ''}`;
-  $('pilih').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { if (S.mula) simpan(); bukaNiaga(b.dataset.j); idx = 0; binaGerai([P.aktif]); setLatar(); lukisTajuk(); });
+  lukisSuis(); $('pilih').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { bunyi.pop(); if (S.mula) simpan(); bukaNiaga(b.dataset.j); idx = 0; binaGerai([P.aktif]); setLatar(); lukisTajuk(); });
   $('mula').onclick = () => { bunyi.mula(); S.mula = 1; simpan(); tunjuk('urus'); }; if (n) $('bRekod').onclick = lukisRekod;
   let y = 0; if (ada) $('semula').onclick = e => { if (!y++) return e.target.textContent = `Rekod ${D[id].nama.toLowerCase()} akan dipadam. Tekan sekali lagi`; P.tetapan = tetapanS(); delete P.niaga[id]; bukaNiaga(id); simpan(); binaGerai([id]); setLatar(); lukisTajuk(); };
 }
@@ -353,16 +355,22 @@ function kemas(dt) {
   const hj = N ? N.hujan : 0; hujanM.visible = hj > .05; if (hujanM.visible) { hujanM.position.x = kamX; hujanM.material.opacity = hj * .5; const a = hujanM.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 8; if (y < 0) y += 5; a.setY(i, y); a.setY(i + 1, y + .2); } a.needsUpdate = true; } lantai.material.roughness = lerp(.92, .3, hj); lantai.material.envMapIntensity = lerp(.5, 1.5, hj);
   G.billboard.forEach(c => c.quaternion.copy(kam.quaternion)); if (N && jalan) lukisHud(); if (umT > 0 && (umT -= dt) <= 0) $('umum').classList.remove('on');
   const sr = { goreng: 0, bara: 0, didih: 0 }; if (N && jalan) stesen.forEach((s, i) => { const q = s.suara(), w = i === idx ? 1 : .28; for (const k in q) sr[k] = Math.min(1, sr[k] + q[k] * w); });
-  bunyi.latar({ ramai: (layar === 'niaga' ? .62 + Math.min(.3, N ? N.pel.length * .04 : 0) + (N && N.viral ? .25 : 0) : layar === 'tajuk' ? .6 : .3) * (1 - hj * .4), hujan: hj * .85, goreng: sr.goreng * .5, bara: sr.bara * .6, didih: sr.didih * .4, jenset: pd ? 0 : (layar === 'niaga' ? .16 : .06) * (S.naik.gen ? .4 : 1) }); if (layar !== 'jeda') bunyi.muzik();
+  bunyi.latar({ ramai: (layar === 'niaga' ? .62 + Math.min(.3, N ? N.pel.length * .04 : 0) + (N && N.viral ? .25 : 0) : layar === 'tajuk' ? .3 : .3) * (1 - hj * .4), hujan: hj * .85, goreng: sr.goreng * .5, bara: sr.bara * .6, didih: sr.didih * .4, jenset: pd ? 0 : (layar === 'niaga' ? .16 : .06) * (S.naik.gen ? .4 : 1) }); bunyi.suasana(layar === 'tajuk'); if (layar !== 'jeda' && $('muat').hidden) bunyi.muzik();
 }
 let akhirT = 0, purata = 16, kira = 0, henti = false;
 function gelung(t) { if (henti) return; requestAnimationFrame(gelung); const d = t - akhirT; akhirT = t; if (layar === 'muat') return; const bk = layar === 'urus' || layar === 'tutup'; if (!bk || kira % 6 === 0) { kemas(Math.min(.05, d / 1000 || .016)); ren.render(pentas, kam); } kira++;
   if (layar === 'niaga' && d < 200) { purata = lerp(purata, d, .03); if (kira % 150 === 0 && purata > 30 && !S.ringan) { if (resHad > 1.1) { resHad = Math.max(1, resHad - .4); sesuai(); purata = 20; } else { ren.shadowMap.enabled = false; pentas.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); purata = 20; } } } }
 
+/* browser hanya benarkan bunyi selepas sentuhan pertama, jadi pemain menekan sekali untuk masuk.
+   Kalau bunyi dah dibenarkan (contohnya app yang diinstall), terus masuk. */
+async function masuk() {
+  const buka = () => { bunyi.mula(); $('muat').hidden = true; }; bunyi.mula(); await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if (!c || c.state === 'running' || !S.bunyi) return buka();
+  $('muatB').parentNode.hidden = true; $('muatT').textContent = 'Pasar Malam Simulator'; const b = $('masuk'); b.hidden = false; $('muat').onclick = buka;
+}
 async function mula(d) {
   const p = d && d.P || baca(KUNCI), l = !p && (d && d.S || baca(KUNCI_LAMA)); if (p && p.v === 2 && p.niaga) P = Object.assign(P, p); else if (l && l.v === 1 && Array.isArray(l.milik)) pindah(l); if (!D[P.aktif]) P.aktif = 'apam'; bukaNiaga(P.aktif); if (l) simpan();
   const maju = (p, t) => { $('muatB').style.width = p * 100 + '%'; $('muatT').textContent = t; return new Promise(r => setTimeout(r, 30)); };
-  try { await maju(.1, 'Pasang kanopi…'); await Promise.race([Promise.all(['40px "Lilita One"', '40px "Permanent Marker"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); await binaDunia(maju); idx = 0; binaGerai([P.aktif]); setLatar(); sesuai(); { const po = kam.aspect < .9; kamX = po ? -8.6 : -7.4; kam.position.set(kamX, 2.32, po ? -3.7 : -4.1); kam.rotation.set(-.05, -Math.PI / 2 - .1, 0, 'YXZ'); } $('muat').hidden = true; tunjuk('tajuk'); requestAnimationFrame(gelung); }
+  try { await maju(.1, 'Pasang kanopi…'); await Promise.race([Promise.all(['40px "Lilita One"', '40px "Permanent Marker"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); await binaDunia(maju); idx = 0; binaGerai([P.aktif]); setLatar(); sesuai(); { const po = kam.aspect < .9; kamX = po ? -8.6 : -7.4; kam.position.set(kamX, 2.32, po ? -3.7 : -4.1); kam.rotation.set(-.05, -Math.PI / 2 - .1, 0, 'YXZ'); } tunjuk('tajuk'); requestAnimationFrame(gelung); masuk(); }
   catch (e) { console.error(e); $('muatT').textContent = 'Game tak dapat dibuka. Muat semula halaman, atau guna pelayar lain yang menyokong WebGL.'; }
 }
 window.PM = { bunyi, get S() { return S; }, get N() { return N; }, get P() { return P; }, get stesen() { return stesen; }, kam, ren, pentas, serah, hala, kemas, tunjuk, lukisHud, ACARA, henti: () => henti = true, rupa: () => ren.render(pentas, kam), sasaran: n => { const v = new T.Vector3(); stesen[idx].hits.find(h => h.userData.nama === n).getWorldPosition(v); v.project(kam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; } };
