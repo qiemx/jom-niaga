@@ -74,7 +74,8 @@ pentas.add(seberang, gerai);
 
 function sesuai() {
   const w = innerWidth, h = innerHeight; ren.setPixelRatio(S.ringan ? 1 : Math.min(devicePixelRatio || 1, had2())); ren.setSize(w, h, false); kam.aspect = w / h; const a = w / h;
-  kam.fov = a < .62 ? 66 : a < .9 ? 62 : a < 1.4 ? 54 : 48; kam.userData = a < .9 ? { y: 1.84, z: .8, p: -.375 } : a < 1.4 ? { y: 1.8, z: .82, p: -.42 } : { y: 1.72, z: .74, p: h < 520 ? -.4 : -.315 }; kam.updateProjectionMatrix();
+  kam.fov = a < .62 ? 66 : a < .9 ? 62 : a < 1.4 ? 54 : 48; kam.userData = a < .9 ? { y: 1.84, z: .8, p: -.375 } : a < 1.4 ? { y: 1.8, z: .82, p: -.42 } : { y: 1.72, z: .74, p: h < 520 ? -.4 : -.315 };
+  if (a < .9 && N && bilPekerja()) { kam.fov += 4; kam.userData = { y: 1.9, z: 1.06, p: -.37 }; } /* telefon tegak: undur sedikit supaya pekerja di hujung meja nampak */ kam.updateProjectionMatrix();
 }
 let pusat = 0, resHad = 2; const had2 = () => resHad;
 
@@ -121,8 +122,10 @@ async function binaDunia(kemajuan) {
   for (let i = 0; i < 6; i++) { const g = A.orang(A.PELAKON[(i * 5 + 3) % 16]); g.position.set(-7.2 + i * 2.75, 0, -7.5); g.userData.anim(.1, 0); seberang.add(g); }
   orang.forEach((g, i) => { pentas.add(g); lepas(g, true); g.userData.lajuJ = .55 + R() * .5; const h = new T.Mesh(new T.BoxGeometry(.62, 1.7, .5), A.M.biasa); h.visible = false; h.position.y = .85; h.userData = { orang: g }; g.add(h); g.userData.hit = h; if (i % 3 === 0) g.userData.beg.visible = true; });
   for (const k of KP) PEKERJA[k].calon.forEach((o, i) => {
-    const w = PEKERJA[k], g = A.orang(o), a = new A.Kit(); a.add(A.kotakBulat(.27, .46, .02, .008), w.apron, 0, .86, .15).add(A.kotakBulat(.17, .17, .02, .008), w.apron, 0, 1.14, .143).add(A.kotak(.14, .1, .012), '#fff6e4', 0, .84, .163); for (const q of [-1, 1]) a.add(A.kotak(.022, .13, .012), w.apron, q * .07, 1.25, .1, { r: [-.5, 0, 0] }); g.add(a.mesh(A.M.biasa));
-    const s = new T.Group(); s.add(g.userData.kepala.clone()); ren.shadowMap.enabled = false; ren.setPixelRatio(1); ren.setSize(128, 128, false); ikon['w:' + k + i] = ikonkan(s, [.12, .12, 1], 1.22); ren.shadowMap.enabled = !S.ringan; g.visible = false; g.userData.sibuk = 0; g.position.set(k === 'dapur' ? .74 : -.74, 0, ZG - .5); g.rotation.y = k === 'dapur' ? -.55 : .55; o.g = g; pentas.add(g);
+    const w = PEKERJA[k], g = A.orang(o), a = new A.Kit(); a.add(A.kotakBulat(.27, .46, .02, .008), w.apron, 0, .86, .15).add(A.kotakBulat(.17, .17, .02, .008), w.apron, 0, 1.14, .143).add(A.kotak(.14, .1, .012), '#fff6e4', 0, .84, .163); for (const q of [-1, 1]) a.add(A.kotak(.022, .13, .012), w.apron, q * .07, 1.25, .1, { r: [-.5, 0, 0] });
+    /* tali apron di belakang, sebab kamera nampak belakang mereka */
+    a.add(A.kotak(.36, .035, .012), w.apron, 0, .98, -.158); for (const q of [-1, 1]) a.add(A.kotak(.075, .045, .016), w.apron, q * .045, .985, -.17, { r: [0, 0, q * .45] }).add(A.kotak(.024, .15, .01), w.apron, q * .03, .9, -.17, { r: [0, 0, q * .16] }); g.add(a.mesh(A.M.biasa));
+    const s = new T.Group(); s.add(g.userData.kepala.clone()); ren.shadowMap.enabled = false; ren.setPixelRatio(1); ren.setSize(128, 128, false); ikon['w:' + k + i] = ikonkan(s, [.12, .12, 1], 1.22); ren.shadowMap.enabled = !S.ringan; g.visible = false; g.userData.sibuk = 0; g.rotation.y = Math.PI; o.g = g; pentas.add(g);
     const tf = new A.Kit(); tf.add(A.kotak(.085, .15, .014), '#17171c', 0, 0, 0).add(A.kotak(.072, .13, .004), '#9fdcff', 0, 0, -.008); const tm = tf.mesh(new T.MeshBasicMaterial({ vertexColors: true }), false); tm.position.set(0, 1.13, .4); tm.rotation.x = .5; tm.visible = false; g.add(tm); g.userData.telefon = tm;
     const h = new T.Mesh(new T.BoxGeometry(.5, 1.7, .5), A.M.biasa); h.visible = false; h.position.y = .85; h.userData = { pekerja: k }; g.add(h); g.userData.hit = h;
   });
@@ -153,13 +156,13 @@ function kerja(k) { return N ? !!N.w[k] : !!S.pekerja[k]; }
 function tekun(k) { return !!N && !!N.w[k] && N.w[k].leka <= 0; }
 function noCalon(k) { return S.pekerja[k] ? S.pekerja[k].c : S.calon[k] || 0; }
 function siapa(k) { return PEKERJA[k].calon[noCalon(k)]; }
-function lihatPekerja() { for (const k of KP) PEKERJA[k].calon.forEach((o, i) => { if (o.g) o.g.visible = kerja(k) && i === noCalon(k); }); }
+function lihatPekerja() { for (const k of KP) PEKERJA[k].calon.forEach((o, i) => { if (o.g) o.g.visible = kerja(k) && i === noCalon(k); }); sesuai(); }
 function tapakAktif() { return TAPAK.find(t => t.id === S.tapak); }
 function setLatar() { for (const k in latarK) latarK[k].visible = k === S.tapak; }
 
 /* ---------- pelanggan ---------- */
 function lepas(g, mula) { const u = g.userData; u.st = 'jalan'; u.lorong = -3.1 - R() * 1.9; u.arah = R() < .5 ? 1 : -1; u.p = null; if (mula) { g.position.set((R() - .5) * 14 + kamX, 0, u.lorong); } }
-const bilPekerja = () => KP.filter(kerja).length, slotX = i => SLOT[i][0] * (bilPekerja() === 2 && i < 2 ? .8 : 1) + (kerja('kaunter') ? .07 : 0) - (kerja('dapur') ? .07 : 0);
+const bilPekerja = () => KP.filter(kerja).length, slotX = i => SLOT[i][0];
 const SLOT = [[-.27, -1.98], [.27, -1.98], [0, -2.5], [-.5, -2.6], [.5, -2.6]];
 function rebut(id) { let u = 0; for (const c of N.pel) for (const t of c.pesan) if (t.id === id) u += t.unit * t.lagi; return u; }
 const adaSiap = id => N.siap.filter(s => s.id === id).reduce((a, s) => a + s.unit, 0), st = id => stesen.find(s => s.id === id), bakiStok = id => (S.stok[id] || 0) + adaSiap(id) + st(id).wip() + (N.bancuh[id] ? N.bancuh[id].n : 0) - rebut(id);
@@ -392,7 +395,7 @@ function kemas(dt) {
   orang.forEach(g => gerakOrang(g, dt)); if (N) for (const c of N.pel.concat(N.keluar)) if (c.el) { c.elT -= dt; if (c.elT <= 0) { c.el.remove(); c.el = null; continue; } const [x, y, z, r] = skrinPos(c.g.position.clone().setY(1.78 * (c.g.userData.o.tinggi || 1))), w = c.el._w || (c.el._w = c.el.offsetWidth / 2); c.el.style.visibility = x < -40 || x > r.width + 40 || z > 1 ? 'hidden' : 'visible'; c.el.style.left = had(x, w + 6, r.width - w - 6) + 'px'; c.el.style.top = Math.max(c.el.offsetHeight + 4, y) + 'px'; }
   for (const f of terbang.slice()) { f.t += dt / f.d; const k = Math.min(1, f.t), b = f.b || f.ke.position.clone().add(new T.Vector3(0, 1.0 * (f.ke.userData.o.tinggi || 1), .33)); f.m.position.lerpVectors(f.a, b, k); f.m.position.y += Math.sin(k * Math.PI) * .22; f.m.rotation.y = k * 3; if (k >= 1) { terbang.splice(terbang.indexOf(f), 1); f.akhir(); } }
   for (const s of asapP) if (s.visible) { const q = s.userData; q.t += dt / q.d; if (q.t >= 1) { s.visible = false; continue; } s.position.x += q.vx * dt; s.position.y += q.vy * dt; const z = q.s * (1 + q.t * 2.4); s.scale.set(z, z, 1); s.material.opacity = Math.sin(q.t * Math.PI) * .3; }
-  for (const k of KP) { const g = siapa(k).g, u = g.userData, lk = !!N && !!N.w[k] && N.w[k].leka > 0; if (g.visible) { const dkt = kam.aspect < .9; g.position.x = (k === 'dapur' ? 1 : -1) * (dkt ? .63 : .74); g.position.z = ZG - (dkt ? .62 : .5); u.sibuk = Math.max(0, u.sibuk - dt); u.anim(dt, 0, lk || u.sibuk > 0); u.telefon.visible = lk; if (lk) u.kepala.rotation.x += .4; } }
+  for (const k of KP) { const g = siapa(k).g, u = g.userData, lk = !!N && !!N.w[k] && N.w[k].leka > 0; if (g.visible) { /* berdiri di hujung meja sebelah dalam, menghadap pelanggan; berpaling ke tengah bila main telefon */ const dkt = kam.aspect < .9, sb = k === 'dapur' ? 1 : -1, hd = Math.PI + sb * (lk ? 1.35 : .22); g.position.x = sb * (dkt ? .665 : .86); g.position.z = ZG - (dkt ? .42 : .2); g.rotation.y += Math.atan2(Math.sin(hd - g.rotation.y), Math.cos(hd - g.rotation.y)) * Math.min(1, dt * 6); u.sibuk = Math.max(0, u.sibuk - dt); u.anim(dt, 0, lk || u.sibuk > 0); u.telefon.visible = lk; if (lk) u.kepala.rotation.x += .4; } }
   /* tangan */
   const al = stesen[idx] ? stesen[idx].alat : 'tiada'; for (const k in tangan.userData.alat) tangan.userData.alat[k].visible = k === al; tangan.visible = layar !== 'tajuk'; const po = kam.aspect < .9, rehat = new T.Vector3(kamX + (po ? .3 : .42), MEJA + .13 + Math.sin(t * 1.4) * .006, po ? -.12 : -.22); if (cap) { cap.t += dt / .34; const k = Math.sin(Math.min(1, cap.t) * Math.PI); tangan.position.lerpVectors(rehat, cap.p, k * .96); tangan.position.y += k * .02; if (cap.t >= 1) cap = null; } else tangan.position.lerp(rehat, 1 - Math.exp(-dt * 14)); tangan.rotation.y = .28;
   /* cahaya, malam, hujan */
