@@ -19,17 +19,32 @@ const BUNYI = tetapan => {
   for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = ambil(`bunyi/${n}.mp3`).then(a => a || (n.startsWith('laung-') ? ambil(n + '.mp3') : null)); /* laungan boleh berada di dalam atau di luar folder bunyi */
   let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
 
-  f.mula = () => {
-    if (c) { if (c.state !== 'running') c.resume(); return; }
-    try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    m = c.createGain(); m.gain.value = tetapan().bunyi ? 1 : 0; const had = c.createDynamicsCompressor(); had.threshold.value = -12; had.ratio.value = 5; m.connect(had).connect(c.destination);
-    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = 3200; bM.connect(jauh).connect(m);
-    bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
-    for (const n in mentah) mentah[n].then(a => a && c.decodeAudioData(a)).then(b => { if (!b) return; B[n] = b; if (GELUNG[n]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + GELUNG[n]; g.gain.value = 0; s.connect(g).connect(bL); s.start(0, .1 + R() * GELUNG[n]); L[n] = { s, g, v: 0 }; } }).catch(() => { });
-    c.resume();
+  /* ---- iPhone dan iPad ----
+     1. Web Audio disenyapkan oleh suis senyap kecuali sesi audio ditetapkan sebagai 'playback'.
+     2. Bunyi yang dimulakan sebelum sentuhan, atau yang sedang berjalan semasa app ke latar belakang, boleh kekal senyap.
+     Jadi gelung hanya dimulakan bila audio benar-benar berjalan, dan enjin dibina semula selepas jeda atau tukar app. */
+  const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let usang = false, senyapEl = null;
+  const sesi = () => {
+    try { if (navigator.audioSession) { navigator.audioSession.type = tetapan().bunyi ? 'playback' : 'ambient'; return; } } catch (e) { }
+    if (!IOS) return; if (!senyapEl) { const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), t = (o, x) => [...x].forEach((q, k) => b[o + k] = q.charCodeAt(0)); t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, 'data'); v.setUint32(40, n, true); senyapEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); senyapEl.loop = true; senyapEl.setAttribute('playsinline', ''); }
+    if (tetapan().bunyi) senyapEl.play().catch(() => { }); else senyapEl.pause();
   };
-  f.henti = () => { if (c && c.state === 'running') c.suspend(); };
-  f.suis = () => { if (!c) return; m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); };
+  const gelungkan = () => {
+    if (!c || c.state !== 'running') return; for (const n in GELUNG) if (B[n] && !L[n]) { const s = c.createBufferSource(), g = c.createGain(); s.buffer = B[n]; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + GELUNG[n]; g.gain.value = 0; s.connect(g).connect(bL); s.start(0, .1 + R() * GELUNG[n]); L[n] = { s, g, v: 0 }; }
+  };
+  f.mula = () => {
+    if (c && !usang) { if (c.state !== 'running') { sesi(); c.resume().catch(() => { }); } else gelungkan(); return; }
+    if (c) { const lama = c; lama.onstatechange = null; try { lama.close(); } catch (e) { } } for (const n in L) delete L[n]; for (const n in tuang) delete tuang[n]; usang = false; nxt = 0; seq = 0;
+    sesi(); try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { c = null; return; }
+    m = c.createGain(); m.gain.value = tetapan().bunyi ? 1 : 0; const had = c.createDynamicsCompressor(); had.threshold.value = -12; had.ratio.value = 5; m.connect(had).connect(c.destination);
+    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? tajuk ? 2.3 : .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = tajuk ? 7500 : 2600; bM.connect(jauh).connect(m);
+    bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+    const kini_ = c; for (const n in mentah) if (!B[n]) mentah[n].then(a => a && kini_.decodeAudioData(a.slice(0))).then(b => { if (b) { B[n] = b; gelungkan(); } }).catch(() => { });
+    c.onstatechange = gelungkan; c.resume().then(gelungkan).catch(() => { }); gelungkan();
+  };
+  f.henti = () => { if (senyapEl) senyapEl.pause(); if (c && c.state === 'running') c.suspend(); if (IOS) usang = true; };
+  f.suis = () => { if (!c) return; sesi(); m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); };
+  f.ios = IOS;
   /* aras gelung latar, dipanggil setiap bingkai; hanya dihantar kalau berubah */
   f.latar = a => { if (!c) return; for (const n in L) { const v = a[n] || 0; if (Math.abs(v - L[n].v) > .012 || (!v && L[n].v)) { L[n].v = v; L[n].g.gain.setTargetAtTime(v, kini(), n === 'ramai' || n === 'hujan' ? .7 : .12); } } };
 

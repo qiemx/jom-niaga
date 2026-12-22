@@ -290,11 +290,13 @@ const lukisTetapan = () => { $('bunyi').textContent = 'Bunyi: ' + (S.bunyi ? 'hi
 $('upah').onclick = () => { const k = Object.keys(PEKERJA).find(k => !S.pekerja[k]); if (k && upah(k)) { tabKotor = true; lukisTetapan(); umum(`${PEKERJA[k].nama} mula kerja!`); } };
 const setGrafik = () => { ren.shadowMap.enabled = !S.ringan; pentas.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); sesuai(); };
 $('jeda').onclick = jeda; $('sambung').onclick = sambung; $('bunyi').onclick = () => { S.bunyi = !S.bunyi; bunyi.suis(); simpan(); lukisTetapan(); }; $('muzik').onclick = () => { S.muzik = !S.muzik; bunyi.suis(); simpan(); lukisTetapan(); }; $('grafik').onclick = () => { S.ringan = !S.ringan; setGrafik(); simpan(); lukisTetapan(); }; $('menu').onclick = e => { if (!e.target.dataset.y) { e.target.dataset.y = 1; e.target.textContent = 'Malam ini tak dikira. Tekan lagi'; return; } bunyi.mula(); keMenu(); }; $('awal').onclick = () => { bunyi.mula(); layar = 'niaga'; tamatNiaga(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { jeda(); bunyi.henti(); } else if (layar !== 'jeda' && bunyi.uji().c) bunyi.mula(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { jeda(); bunyi.henti(); } else if (layar !== 'jeda' && bunyi.uji().c && !bunyi.ios) bunyi.mula(); });
+/* Safari hanya menghidupkan bunyi pada touchend atau click, bukan pointerdown */
+for (const e of ['touchend', 'click', 'keydown']) document.addEventListener(e, () => { if ($('muat').hidden && layar !== 'jeda' && layar !== 'muat') bunyi.mula(); }, { capture: true, passive: true });
 
 /* ---------- sentuhan ---------- */
 const sinar = new T.Raycaster(), tp = new T.Vector2(); let tekan = null;
-kanvas.addEventListener('pointerdown', e => { tekan = { x: e.clientX, y: e.clientY, t: performance.now() }; bunyi.mula(); });
+kanvas.addEventListener('pointerdown', e => { tekan = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 kanvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !tekan) { sway.x = (e.clientX / innerWidth - .5); sway.y = (e.clientY / innerHeight - .5); } });
 kanvas.addEventListener('pointercancel', () => tekan = null);
 kanvas.addEventListener('pointerup', e => { if (!tekan || layar !== 'niaga') return tekan = null; const dx = e.clientX - tekan.x, dy = e.clientY - tekan.y; tekan = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) return hala(idx + (dx < 0 ? 1 : -1)); sentuh(e.clientX, e.clientY); });
@@ -365,7 +367,7 @@ function gelung(t) { if (henti) return; requestAnimationFrame(gelung); const d =
 /* browser hanya benarkan bunyi selepas sentuhan pertama, jadi pemain menekan sekali untuk masuk.
    Kalau bunyi dah dibenarkan (contohnya app yang diinstall), terus masuk. */
 async function masuk() {
-  const buka = () => { bunyi.mula(); $('muat').hidden = true; }; bunyi.mula(); await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if (!c || c.state === 'running' || !S.bunyi) return buka();
+  const buka = () => { bunyi.mula(); $('muat').hidden = true; }; if (!bunyi.ios) bunyi.mula(); /* iPhone: tunggu sentuhan dulu */ await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if ((!c && !bunyi.ios) || c && c.state === 'running' || !S.bunyi) return buka();
   $('muatB').parentNode.hidden = true; $('muatT').textContent = 'Pasar Malam Simulator'; const b = $('masuk'); b.hidden = false; $('muat').onclick = buka;
 }
 async function mula(d) {
