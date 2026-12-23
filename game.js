@@ -3,7 +3,7 @@
 {
 const A = ASET, T = THREE, C = A.C, D = GERAI.DATA, IDS = Object.keys(D);
 const $ = id => document.getElementById(id), rm = n => 'RM' + (Math.round(n * 100) / 100).toFixed(2), R = Math.random, pilihR = a => a[Math.floor(R() * a.length)], had = T.MathUtils.clamp, lerp = T.MathUtils.lerp;
-const JARAK = 1.24, MEJA = .92, ZG = -.76, TEMPOH = 170;
+const JARAK = 1.24, CELAH = .42, xMeja = i => i * (JARAK + CELAH), /* celah antara meja: tempat pembantu dapur berdiri */  MEJA = .92, ZG = -.76, TEMPOH = 170;
 
 /* ---------- data permainan ---------- */
 const TAPAK = [
@@ -26,7 +26,16 @@ const GAJI = 50, SEBAB = ['demam', 'motor rosak', 'ada kenduri', 'telefon tak be
     { nama: 'Mak Yah', kulit: '#d6a078', gaya: 'tudung', tudung: '#ffd21f', baju: '#1c5fb8', seluar: '#2a2f45', panjang: 1 },
     { nama: 'Mira', kulit: '#e2ae85', gaya: 'ekor', baju: '#f0648c', seluar: '#4a72b8', kaca: 1 },
     { nama: 'Abang Lan', kulit: '#a8714a', gaya: 'pendek', baju: '#e8eef2', seluar: '#6b7685', misai: 1 }] },
-}, KP = Object.keys(PEKERJA);
+  /* pembantu tambahan: hanya bila gerai jual dua (min 2) atau tiga (min 3) jenis makanan */
+  dapur2: { min: 2, ket: 'Pembantu dapur: jaga meja kedua supaya masakan tak tertangguh', apron: '#1c6fd0', calon: [
+    { nama: 'Kak Su', kulit: '#d6a078', gaya: 'tudung', tudung: '#f0648c', baju: '#fbe3ea', seluar: '#33405c', panjang: 1 },
+    { nama: 'Paan', kulit: '#b07a50', gaya: 'pendek', baju: '#ff8a1f', seluar: '#26262e' },
+    { nama: 'Abang Zul', kulit: '#9c683f', gaya: 'topi', aksen: '#1c6fd0', baju: '#e8eef2', seluar: '#4a4e58', misai: 1 }] },
+  dapur3: { min: 3, ket: 'Pembantu dapur: jaga meja ketiga bila gerai jual tiga jenis', apron: '#8a2fa0', calon: [
+    { nama: 'Ijat', kulit: '#c48f64', gaya: 'kerinting', baju: '#1fa5a0', seluar: '#33405c', kaca: 1 },
+    { nama: 'Kak Lin', kulit: '#e2ae85', gaya: 'tudung', tudung: '#17835a', baju: '#dff3e8', seluar: '#2a2f45', panjang: 1 },
+    { nama: 'Pak Ya', kulit: '#8d5a36', gaya: 'kopiah', baju: '#ffd84d', seluar: '#5b4636', misai: 1, tua: 1 }] },
+}, KP = Object.keys(PEKERJA), TUKANG = KP.filter(k => k.startsWith('dapur')), bolehUpah = k => S.milik.length >= (PEKERJA[k].min || 1);
 /* bila semua naik taraf dah dibeli, gerai yang sama boleh jual sampai tiga jenis makanan (S.milik) */
 const MAKS_JUAL = 3, stokMula = id => id === 'kuih' ? 30 : 10, bilNaik = () => Object.keys(NAIK).filter(k => S.naik[k]).length, naikPenuh = () => bilNaik() === Object.keys(NAIK).length;
 const namaKedai = m => m.length > 1 ? m.map(i => D[i].pendek).join(' + ') : D[m[0]].nama;
@@ -58,9 +67,9 @@ function pindah(l) {
 }
 const bintang = () => had(1 + S.rep / 25, 1, 5), hargaPasar = id => D[id].harga, harga = id => had(S.harga[id] ?? D[id].harga, ...D[id].julat);
 /* harga satu pesanan: harga asas, campur beza jenis (jagung, losong, daging, mangga) atau lauk ketiga */
-const hargaItem = t => t.id === 'kuih' ? harga('kuih') * t.unit : harga(t.id) + (t.id === 'nasi' ? Math.max(0, t.v.split(',').length - 2) * D.nasi.lauk : (D[t.id].tambah || {})[t.v] || 0);
-const ringkas = n => rm(n).replace('.00', ''), senaraiHarga = id => id === 'kuih' ? `3 biji ${ringkas(harga(id) * 3)}, 5 biji ${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}, 3 lauk ${ringkas(harga(id) + D.nasi.lauk)}` : Object.keys(D[id].v).map(v => { const h = hargaItem({ id, v }); return `${v} ${ringkas(h)}${id === 'satay' ? ` (${rm(h / 5)} secucuk)` : ''}`; }).join(', ');
-const tandaHarga = id => id === 'kuih' ? `5 biji\n${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}\n3 lauk ${ringkas(harga(id) + D.nasi.lauk)}` : id === 'air' ? `Air ${ringkas(harga(id))}\nMangga ${ringkas(harga(id) + 1)}` : Object.keys(D[id].v).map(v => `${v} ${ringkas(hargaItem({ id, v }))}`).join('\n') + (id === 'satay' ? '\n(5 cucuk)' : '');
+const hargaItem = t => t.id === 'kuih' ? harga('kuih') * t.unit : harga(t.id) + (t.id === 'nasi' ? Math.max(0, t.v.split(',').length - 2) * D.nasi.lauk + (t.v.includes('gepuk') ? D.nasi.gepuk : 0) : (D[t.id].tambah || {})[t.v] || 0);
+const ringkas = n => rm(n).replace('.00', ''), senaraiHarga = id => id === 'kuih' ? `3 biji ${ringkas(harga(id) * 3)}, 5 biji ${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}, 3 lauk ${ringkas(harga(id) + D.nasi.lauk)}, ayam gepuk ${ringkas(harga(id) + D.nasi.gepuk)}` : Object.keys(D[id].v).map(v => { const h = hargaItem({ id, v }); return `${v} ${ringkas(h)}${id === 'satay' ? ` (${rm(h / 5)} secucuk)` : ''}`; }).join(', ');
+const tandaHarga = id => id === 'kuih' ? `5 biji\n${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}\n3 lauk ${ringkas(harga(id) + D.nasi.lauk)}\nAyam gepuk ${ringkas(harga(id) + D.nasi.gepuk)}` : id === 'air' ? `Air ${ringkas(harga(id))}\nMangga ${ringkas(harga(id) + 1)}` : Object.keys(D[id].v).map(v => `${v} ${ringkas(hargaItem({ id, v }))}`).join('\n') + (id === 'satay' ? '\n(5 cucuk)' : '');
 const pangkat = () => PANGKAT.filter(p => S.jumlah >= p[0]).pop()[1];
 
 /* ---------- bunyi (lihat bunyi.js) ---------- */
@@ -135,7 +144,7 @@ const jiranKanan = []; /* beralih ke kanan bila gerai pemain dipanjangkan */
 let pusat = 0, resHad = 2; const had2 = () => resHad;
 
 const G = {
-  masa: 0, billboard: [], bunyi, laju: () => S.naik.api ? 1.3 : 1, pembantu: () => tekun('dapur'),
+  masa: 0, billboard: [], bunyi, laju: () => S.naik.api ? 1.3 : 1, pembantu: () => TUKANG.some(tekun),
   guna(id, n) { if (!N) return true; if ((S.stok[id] || 0) < n) { tegurHabis(id); return false; } S.stok[id] -= n; tabKotor = true; return true; },
   gunaMaks(id, n) { if (!N) return n; const q = Math.min(n, S.stok[id] || 0); if (!q) { tegurHabis(id); return 0; } S.stok[id] -= q; tabKotor = true; return q; },
   pulang(id, n) { S.stok[id] = (S.stok[id] || 0) + Math.round(n); tabKotor = true; },
@@ -143,7 +152,7 @@ const G = {
     if (!N) return true; if (N.siap.length >= 8) { G.kata('Tempat siap penuh. Serah atau buang dulu'); return false; }
     const m = A.produk(id, v); m.position.copy(pos); pentas.add(m); const ke = new T.Vector3(kam.position.x, 1.25, .1); terbang.push({ m, a: pos.clone(), b: ke, t: 0, d: .45, akhir: () => { pentas.remove(m); buangGeo(m); } }); N.siap.push({ id, v, unit, mutu, k: id + ':' + v }); siapKotor = tkKotor = true; bunyi.bungkus(id); return true;
   },
-  buat(id) { S.mahir[id] = (S.mahir[id] || 0) + 1; }, hangus() { bunyi.buang(); if (N) N.hangus++; G.kata('Alamak, hangus!'); }, kata(t) { if (!diam && !(tekun('dapur') && /garis!$|^Cun!/.test(t))) umum(t); }, titis(p, w) { asap(p, 8, w); }, asap: (p, n, w) => asap(p, n, w),
+  buat(id) { S.mahir[id] = (S.mahir[id] || 0) + 1; }, hangus() { bunyi.buang(); if (N) N.hangus++; G.kata('Alamak, hangus!'); }, kata(t) { if (!diam && !(TUKANG.some(tekun) && /garis!$|^Cun!/.test(t))) umum(t); }, titis(p, w) { asap(p, 8, w); }, asap: (p, n, w) => asap(p, n, w),
 };
 /* tambah stok semasa berniaga: bayar modal bahan, tunggu sekejap, stok masuk */
 const kelompok = id => { const p = id === 'kuih' ? 20 : 10; return Math.min(p, Math.floor(S.wang / D[id].kos + 1e-6)); };
@@ -199,15 +208,15 @@ function modelRadio() {
 }
 let radioM = null, radioHit = null;
 function binaGerai(ids) {
-  while (gerai.children.length) { const c = gerai.children[0]; buangGeo(c); gerai.remove(c); } stesen = []; G.billboard = []; const n = ids.length, k = new A.Kit(), kn = new A.Kit(), km = new A.Kit(), L = n * JARAK, cx = (n - 1) * JARAK / 2;
+  while (gerai.children.length) { const c = gerai.children[0]; buangGeo(c); gerai.remove(c); } stesen = []; G.billboard = []; const n = ids.length, k = new A.Kit(), kn = new A.Kit(), km = new A.Kit(), L = n * JARAK + (n - 1) * CELAH, cx = xMeja(n - 1) / 2;
   ids.forEach((id, i) => {
-    const x = i * JARAK, m = new T.Mesh(new T.BoxGeometry(JARAK - .012, .04, 1.1), A.kainMeja(id)); m.position.set(x, MEJA - .02, ZG); m.receiveShadow = true; gerai.add(m); k.add(A.kotak(JARAK - .02, .8, .02), D[id].warna, x, .5, ZG - .54); { const q = new T.Mesh(new T.BoxGeometry(JARAK - .012, .2, .008), m.material); q.position.set(x, MEJA - .1, ZG + .553); gerai.add(q); }
+    const x = xMeja(i), m = new T.Mesh(new T.BoxGeometry(JARAK - .012, .04, 1.1), A.kainMeja(id)); m.position.set(x, MEJA - .02, ZG); m.receiveShadow = true; gerai.add(m); k.add(A.kotak(JARAK - .02, .8, .02), D[id].warna, x, .5, ZG - .54); { const q = new T.Mesh(new T.BoxGeometry(JARAK - .012, .2, .008), m.material); q.position.set(x, MEJA - .1, ZG + .553); gerai.add(q); }
     const s = GERAI.BUAT[id](G); s.grp.position.set(x, MEJA, ZG); gerai.add(s.grp); s.x = x; s.i = i; stesen.push(s); gerai.updateMatrixWorld(true);
     const p = A.papan(tandaHarga(id), .27, .19, '#fffdf6', '#17171c', { dua: 1, tulis: 1 }); const sx = id === 'lekor' ? .04 : kerja('kaunter') ? -.25 : -.42; if (id === 'air') { p.scale.set(.85, .62, 1); p.position.set(x + .3, MEJA + .066, ZG + .292); } else { p.position.set(x + sx, MEJA + (id === 'lekor' ? .3 : .22), ZG - .52); p.rotation.set(-.12, .06, -.03); } gerai.add(p); if (id !== 'air') k.add(A.kotak(.014, .3, .008), '#c9a25e', p.position.x, MEJA + .14, ZG - .532);
     for (const q of [-.36, .36]) { km.add(A.bola(.045, 14, 10), '#ffffff', x + q, 2.03, ZG - .62); k.add(A.sil(.022, .028, .055, 10), '#dfe3e6', x + q, 2.083, ZG - .62).add(A.sil(.004, .004, .14, 5), '#17181c', x + q, 2.17, ZG - .62); const h = A.cahaya('#fff0cf', .62, .55); h.position.set(x + q, 2.03, ZG - .62); h.userData.asli = .55; gerai.add(h); s.halo = (s.halo || []).concat(h); }
     if (S.naik.lampu) for (let j = 0; j < 9; j++) km.add(A.bola(.017, 8, 6), ['#ff5a4a', '#ffd21f', '#5ad07a', '#5ab8ff'][j % 4], x - JARAK / 2 + (j + .5) * JARAK / 9, 2.12 - Math.abs((j % 3) - 1) * .012, ZG - .74);
   });
-  jiranKanan.forEach(([q, x]) => q.position.x = x + (n - 1) * JARAK);
+  jiranKanan.forEach(([q, x]) => q.position.x = x + xMeja(n - 1));
   /* kanopi lipat kuning, plastik merah tergantung, sepanduk menghala ke lorong */
   A.kanopiLipat(k, kn, cx, .95, L + .42, 2.5, '#ffc61a', { y: 2.3, t: .75 }); if (!kerja('kaunter')) A.plastikGantung(k, cx - L / 2 + .06, 2.0, ZG - .74, 6); A.plastikGantung(k, cx + L / 2 - .02, 2.03, ZG - .74, 5);
   { const d = D[ids[0]], nk = namaKedai(ids).toUpperCase(), a = A.sepanduk(nk, n > 1 ? 'Macam-macam ada, singgah dulu' : d.ket, L + .3, .34, d.warna, '#5a120d'), b = A.sepanduk(nk, 'Singgah dan rasa dulu', L - .02, .78, d.warna, '#5a120d'); a.position.set(cx, 2.14, ZG - .83); b.position.set(cx, .5, ZG - .565); a.rotation.y = b.rotation.y = Math.PI; gerai.add(a, b); }
@@ -220,6 +229,8 @@ function kerja(k) { return N ? !!N.w[k] : !!S.pekerja[k]; }
 function tekun(k) { return !!N && !!N.w[k] && N.w[k].leka <= 0; }
 function noCalon(k) { return S.pekerja[k] ? S.pekerja[k].c : S.calon[k] || 0; }
 function siapa(k) { return PEKERJA[k].calon[noCalon(k)]; }
+/* tempat berdiri: Pak Man di hujung kanan, Mak Yah di hujung kiri, pembantu di celah antara meja */
+function tempatKerja(k) { const dkt = kam.aspect < .9, tepi = dkt ? .665 : rendah() ? .76 : .86; return k === 'dapur' ? [xMeja(stesen.length - 1) + tepi, dkt ? .42 : .2, 1] : k === 'kaunter' ? [-tepi, dkt ? .42 : .2, -1] : [(xMeja(PEKERJA[k].min - 2) + xMeja(PEKERJA[k].min - 1)) / 2, .3, 0]; }
 function lihatPekerja() { for (const k of KP) PEKERJA[k].calon.forEach((o, i) => { if (o.g) o.g.visible = kerja(k) && i === noCalon(k); }); sesuai(); }
 function tapakAktif() { return TAPAK.find(t => t.id === S.tapak); }
 function setLatar() { for (const k in latarK) latarK[k].visible = k === S.tapak; }
@@ -232,11 +243,12 @@ function rebut(id) { let u = 0; for (const c of N.pel) for (const t of c.pesan) 
 const adaSiap = id => N.siap.filter(s => s.id === id).reduce((a, s) => a + s.unit, 0), st = id => stesen.find(s => s.id === id), bakiStok = id => (S.stok[id] || 0) + adaSiap(id) + st(id).wip() + (N.bancuh[id] ? N.bancuh[id].n : 0) - rebut(id);
 const minat = id => had(1 - (harga(id) / hargaPasar(id) - 1) * 1.5, .25, 1.45);
 function bikinPesanan(id, maks) {
-  if (id === 'nasi') { const L = Object.keys(A.LAUK), n = 2 + (S.hari > 2 && R() < .45 ? 1 : 0), l = []; while (l.length < n) { const x = pilihR(L); if (!l.includes(x)) l.push(x); } return { id, v: (R() < .6 ? 'putih' : 'kerabu') + '|' + l.sort().join(','), unit: 1, lagi: 1, qty: 1 }; }
+  if (id === 'nasi' && R() < .32) { const l = ['gepuk', 'sambal']; if (S.hari > 2 && R() < .35) l.push(pilihR(['telur', 'sayur'])); return { id, v: 'putih|' + l.sort().join(','), unit: 1, lagi: 1, qty: 1 }; }
+  if (id === 'nasi') { const L = Object.keys(A.LAUK).filter(x => x !== 'gepuk'), n = 2 + (S.hari > 2 && R() < .45 ? 1 : 0), l = []; while (l.length < n) { const x = pilihR(L); if (!l.includes(x)) l.push(x); } return { id, v: (R() < .6 ? 'putih' : 'kerabu') + '|' + l.sort().join(','), unit: 1, lagi: 1, qty: 1 }; }
   if (id === 'kuih') { const o = {}, K = Object.keys(A.KUIH), j = 1 + (R() < .65) + (S.hari > 2 && R() < .4); let tot = 0; for (let i = 0; i < j; i++) { const q = Math.min(1 + Math.floor(R() * 3), maks - tot, 7 - tot); if (q < 1) break; const k = pilihR(K); if (o[k]) continue; o[k] = q; tot += q; } const k0 = Object.keys(o)[0]; if (tot < 3 && maks >= 3) { o[k0] += 3 - tot; tot = 3; } return { id, v: Object.keys(o).sort().map(k => k + ':' + o[k]).join(','), unit: tot, lagi: 1, qty: 1 }; }
   const q = Math.min(maks, R() < .3 ? 2 : 1); return { id, v: pilihR(Object.keys(D[id].v)), unit: 1, lagi: q, qty: q };
 }
-const sebut = t => t.id === 'nasi' ? 'nasi ' + t.v.replace('putih|', 'putih|').replace('|', ' ').replace(/,/g, ' ') : t.id === 'kuih' ? t.v.split(',').map(x => { const [k, n] = x.split(':'); return `${n} ${GERAI.NK[k]}`; }).join(', ') : `${t.qty > 1 ? t.qty + ' ' : ''}${D[t.id].v[t.v]}`;
+const sebut = t => t.id === 'nasi' && t.v.includes('gepuk') ? ['nasi ayam gepuk', ...t.v.split('|')[1].split(',').filter(x => x !== 'gepuk' && x !== 'sambal')].join(' ') : t.id === 'nasi' ? 'nasi ' + t.v.replace('putih|', 'putih|').replace('|', ' ').replace(/,/g, ' ') : t.id === 'kuih' ? t.v.split(',').map(x => { const [k, n] = x.split(':'); return `${n} ${GERAI.NK[k]}`; }).join(', ') : `${t.qty > 1 ? t.qty + ' ' : ''}${D[t.id].v[t.v]}`;
 function datang() {
   const lb = 2 * (stesen.length - 1); if (N.pel.length >= Math.min(5, 3 + (S.rep > 45 ? 1 : 0) + bilPekerja()) + lb) return false;
   const op = stesen.filter(s => bakiStok(s.id) >= 1 && N.pel.filter(c => c.s === s).length < 5); if (!op.length) return false;
@@ -272,7 +284,7 @@ $('baki').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) retur
 /* ---------- jam permainan ---------- */
 let jadual = []; const setTimeout2 = (t, f) => jadual.push({ t, f });
 function mulaNiaga() {
-  S.milik.forEach(id => S.stok[id] = S.stok[id] || 0); idx = 0; N = { t: 0, pel: [], keluar: [], siap: [], baki: [], id: 0, jual: 0, tip: 0, layan: 0, lari: 0, hangus: 0, rungut: 0, combo: 0, komen: [], tamat: false, lahir: 1.2, laung: 0, hujan: 0, hujanKe: 0, padam: 0, viral: 0, kc: null, acara: [], bancuh: {}, tambahKos: 0, wd: 3, wk: 2, masak: null, w: {}, ikut: {}, buka: {} }; S.milik.forEach(id => N.buka[id] = S.milik.length === 1 || S.stok[id] > 0);
+  S.milik.forEach(id => S.stok[id] = S.stok[id] || 0); idx = 0; N = { t: 0, pel: [], keluar: [], siap: [], baki: [], id: 0, jual: 0, tip: 0, layan: 0, lari: 0, hangus: 0, rungut: 0, combo: 0, komen: [], tamat: false, lahir: 1.2, laung: 0, hujan: 0, hujanKe: 0, padam: 0, viral: 0, kc: null, acara: [], bancuh: {}, tambahKos: 0, wk: 2, w: {}, ikut: {}, buka: {} }; S.milik.forEach(id => N.buka[id] = S.milik.length === 1 || S.stok[id] > 0);
   delete S.notaUpah; const w = tapakAktif(), tak = []; malamS = JSON.stringify(S); S.wang -= w.sewa;
   for (const k of KP) { const q = S.pekerja[k]; if (!q) continue; if (S.hari > q.mula && nasib(q, S.hari) < q.p) { const x = SEBAB[Math.floor(nasib(q, S.hari + .5) * SEBAB.length)]; q.ponteng++; q.akhir = `tak datang, ${x}`; N.tak = N.tak || []; N.tak.push(k); tak.push(`${siapa(k).nama} tak datang, ${x}`); } else masukKerja(k); } if (ramalan()) N.acara.push([35 + R() * 50, 'hujan']); if (S.hari > 1 && R() < .6) N.acara.push([25 + R() * 100, 'kucing']); if (S.hari > 2 && !S.naik.gen && R() < .35) N.acara.push([40 + R() * 80, 'padam']); if (S.hari > 2 && S.rep > 25 && R() < .35) N.acara.push([30 + R() * 80, 'viral']);
   binaGerai(S.milik); setLatar(); tunjuk('niaga'); jadual = []; hudKotor = tkKotor = siapKotor = tabKotor = true; $('ruang').querySelectorAll('.cakap,.naik').forEach(e => e.remove()); lukisBaki(); umum(`Malam ke-${S.hari} di ${w.nama}`); tak.forEach((t, i) => setTimeout2(2.4 + i * 2.6, () => { umum(t); bunyi.marah(); }));
@@ -290,8 +302,8 @@ function keMenu() {
 }
 const nasib = (q, h) => { const x = Math.sin(q.id * 971.3 + h * 78.23) * 43758.5; return x - Math.floor(x); }; /* tetap untuk malam itu, jadi buka semula gerai tak mengubahnya */
 const selang = k => lerp(34, 140, S.pekerja[k].b) * (.7 + R() * .6), peluangSilap = k => lerp(.24, .015, S.pekerja[k].b);
-function masukKerja(k) { N.w[k] = { leka: 0, seli: 10 + selang(k), nl: 0, ns: 0 }; }
-function upah(k) { if (S.pekerja[k] || S.wang < GAJI) return false; S.pekerja[k] = orangBaru(S)(k); if (N) masukKerja(k); bunyi.menang(); lihatPekerja(); hudKotor = true; return true; }
+function masukKerja(k) { N.w[k] = { leka: 0, seli: 10 + selang(k), nl: 0, ns: 0, wd: 2 + R() * 1.5, masak: null, di: -1, diT: 0 }; }
+function upah(k) { if (S.pekerja[k] || S.wang < GAJI || !bolehUpah(k)) return false; S.pekerja[k] = orangBaru(S)(k); if (N) masukKerja(k); bunyi.menang(); lihatPekerja(); hudKotor = true; return true; }
 function buangPekerja(k) { S.calon[k] = (noCalon(k) + 1) % PEKERJA[k].calon.length; delete S.pekerja[k]; lihatPekerja(); }
 function silapKerja(k, t) { N.w[k].ns++; umum(`${siapa(k).nama} ${t}`); bunyi.buang(); }
 function tegur(k) { const w = N && N.w[k]; if (!w || w.leka <= 0) return; w.leka = 0; w.seli *= 1.4; bunyi.pop(); umum(`${siapa(k).nama}: Maaf, taukeh!`); }
@@ -322,23 +334,49 @@ function tamatNiaga() {
 }
 
 /* ---------- skrin ---------- */
-function tunjuk(l) { layar = l; $('radioB').hidden = l !== 'niaga' || !S.radio; for (const k of ['tajuk', 'urus', 'tutup']) $(k).hidden = k !== l; $('hud').hidden = l !== 'niaga'; $('henti').hidden = true; if (l === 'urus') { lukisUrus(); $('urus').scrollTop = 0; } if (l === 'tajuk') lukisTajuk(); if (l === 'tutup') $('tutup').scrollTop = 0; radio.segerak(); }
+function tunjuk(l) { layar = l; $('radioB').hidden = l !== 'niaga' || !S.radio; for (const k of ['tajuk', 'urus', 'tutup']) $(k).hidden = k !== l; $('hud').hidden = l !== 'niaga'; $('henti').hidden = true; if (l === 'urus') { lukisUrus(); $('urus').scrollTop = 0; } if (l === 'tajuk') lukisTajuk(); if (l === 'tutup') $('tutup').scrollTop = 0; radio.segerak(); if (l !== 'niaga') { ajakMuat(); semakVersi(); } }
 const ikJ = id => ikon[id + ':' + D[id].ikon];
 const lukisSuis = () => { const m = S.bunyi; $('suis').setAttribute('aria-pressed', m); $('suis').setAttribute('aria-label', m ? 'Matikan bunyi' : 'Hidupkan bunyi'); $('suis').classList.toggle('mati', !m); };
 $('suis').onclick = () => { S.bunyi = !S.bunyi; bunyi.mula(); bunyi.suis(); simpan(); lukisSuis(); radio.segerak(); };
+/* BERITA: apa yang baru dalam versi ini. Tukar VERSI_GAME (tarikh) dan senarai ini setiap kali ada update.
+   Pemain lama nampak sekali sahaja. Pemain baru tak nampak, sebab semuanya memang baru bagi mereka. */
+const VERSI_GAME = '2026-12-23', BERITA = {
+  tarikh: '23 Disember', isi: [
+    ['l:gepuk', 'Nasi ayam gepuk', 'Menu baru di gerai nasi berlauk. Tekan lesung 3 kali untuk gepuk ayam.'],
+    ['w:dapur20', 'Pekerja tambahan', 'Jual dua jenis makanan, boleh upah pekerja ketiga. Jual tiga jenis, boleh upah pekerja keempat.']],
+};
+const kotak = $('henti').cloneNode(false); kotak.id = 'berita'; kotak.hidden = true; kotak.style.zIndex = 20; kotak.setAttribute('role', 'dialog'); kotak.setAttribute('aria-modal', 'true'); $('henti').after(kotak);
+{ const g = document.createElement('style'); g.textContent = '#berita>div{grid-template-columns:1fr;max-height:100%;overflow-y:auto}#berita ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}#berita li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}#berita img{width:58px;height:56px;object-fit:contain}#berita b{display:block;font:400 19px/1.15 var(--fon)}#berita span{font:700 15px/1.35 Nunito,sans-serif;color:#6a5c4a}@media(max-height:520px){#berita ul{grid-template-columns:1fr 1fr;gap:16px}#berita li{grid-template-columns:46px 1fr;align-items:start}#berita img{width:46px;height:44px}}'; document.head.append(g); }
+function tunjukBerita() {
+  kotak.innerHTML = `<div><h2>Apa yang baru</h2><p>Update ${BERITA.tarikh}</p><ul>${BERITA.isi.map(([i, t, k]) => `<li><img src="${ikon[i] || ''}" alt=""><div><b>${t}</b><span>${k}</span></div></li>`).join('')}</ul><button class="btn m">Okey</button></div>`;
+  kotak.hidden = false; const b = kotak.querySelector('button'); b.onclick = () => { bunyi.pop(); kotak.hidden = true; }; b.focus({ preventScroll: true });
+}
+function berita() { if (P.dibaca === VERSI_GAME) return; const lama = Object.keys(P.niaga).length > 0; P.dibaca = VERSI_GAME; simpan(); if (lama) tunjukBerita(); }
+/* game yang dibiarkan terbuka: semak kalau versi lebih baru dah dimuat naik. Tak pernah ganggu semasa berniaga */
+let semakT = Date.now(), adaBaru = false, tangguh = false;
+async function semakVersi() {
+  if (window.claude || adaBaru || Date.now() - semakT < 6e5 || !navigator.onLine) return; semakT = Date.now();
+  try { const m = /VERSI_GAME = '([^']+)'/.exec(await (await fetch('game.js', { cache: 'no-cache' })).text()); if (m && m[1] > VERSI_GAME) { adaBaru = true; ajakMuat(); } } catch (e) { }
+}
+function ajakMuat() {
+  if (!adaBaru || tangguh || !kotak.hidden || !$('muat').hidden || !['tajuk', 'urus', 'tutup'].includes(layar)) return;
+  kotak.innerHTML = '<div><h2>Ada update baru</h2><p>Muat semula untuk main versi terbaru. Rekod anda selamat.</p><button class="btn m">Muat semula</button><button class="btn p">Nanti</button></div>'; kotak.hidden = false;
+  const [a, b] = kotak.querySelectorAll('button'); a.onclick = () => { simpan(); location.reload(); }; b.onclick = () => { tangguh = true; kotak.hidden = true; }; a.focus({ preventScroll: true });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) semakVersi(); });
 function lukisTajuk() {
   const id = P.aktif, ada = !!P.niaga[id], n = Object.keys(P.niaga).length;
   $('pilih').innerHTML = `<h2>${n ? 'Pilih jualan' : 'Pilih jualan pertama anda'}</h2><div class="grid6">${IDS.map(i => { const q = P.niaga[i]; return `<button data-j="${i}" class="${i === id ? 'a' : ''}" aria-pressed="${i === id}"><img src="${ikJ(i)}" alt="">${D[i].nama}<small>${q ? `Hari ${q.hari}` : 'Belum mula'}</small></button>`; }).join('')}</div>
   <p>${ada ? `${namaKedai(S.milik)}: ${rm(S.wang)} di tangan, ${bintang().toFixed(1)} bintang, ${pangkat().toLowerCase()}` : `${D[id].nama}: ${D[id].ket.toLowerCase()}. Modal permulaan ${rm(100)}`}</p>
-  <div class="${n ? 'dua' : 'satu'}">${n ? '<button class="btn p" id="bRekod">Rekod jualan</button>' : ''}<button class="btn" id="mula">${ada ? 'Sambung' : 'Mula berniaga'}</button></div>${ada ? `<button class="pautan" id="semula">Mula semula ${D[id].nama.toLowerCase()} dari hari pertama</button>` : ''}`;
-  lukisSuis(); $('pilih').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { bunyi.pop(); if (S.mula) simpan(); bukaNiaga(b.dataset.j); idx = 0; binaGerai(S.milik); setLatar(); lukisTajuk(); });
+  <div class="${n ? 'dua' : 'satu'}">${n ? '<button class="btn p" id="bRekod">Rekod jualan</button>' : ''}<button class="btn" id="mula">${ada ? 'Sambung' : 'Mula berniaga'}</button></div>${ada ? `<button class="pautan" id="semula">Mula semula ${D[id].nama.toLowerCase()} dari hari pertama</button>` : ''}${n ? '<button class="pautan" id="bBaru">Apa yang baru</button>' : ''}`;
+  if (n) $('bBaru').onclick = () => { bunyi.pop(); tunjukBerita(); }; lukisSuis(); $('pilih').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { bunyi.pop(); if (S.mula) simpan(); bukaNiaga(b.dataset.j); idx = 0; binaGerai(S.milik); setLatar(); lukisTajuk(); });
   $('mula').onclick = () => { bunyi.mula(); S.mula = 1; simpan(); tunjuk('urus'); }; if (n) $('bRekod').onclick = lukisRekod;
   let y = 0; if (ada) $('semula').onclick = e => { if (!y++) return e.target.textContent = `Rekod ${D[id].nama.toLowerCase()} akan dipadam. Tekan sekali lagi`; P.tetapan = tetapanS(); delete P.niaga[id]; bukaNiaga(id); simpan(); binaGerai([id]); setLatar(); lukisTajuk(); };
 }
 function lukisRekod() {
   const L = IDS.filter(i => P.niaga[i]), jum = L.reduce((a, i) => a + P.niaga[i].jumlah, 0);
   $('tutup').innerHTML = `<div class="buku"><header><div class="d"><h2>Rekod jualan</h2><p>${L.length} daripada ${IDS.length} jualan dah dibuka. Jumlah semua jualan ${rm(jum)}.</p></div></header>
-  <section class="d"><div class="stok">${L.map(i => { const q = P.niaga[i], h = (q.sejarah || []).slice(-7), mx = Math.max(1, ...h.map(x => x.j)), pg = PANGKAT.filter(x => q.jumlah >= x[0]).pop()[1], w = KP.filter(k => (q.pekerja || {})[k]).map(k => PEKERJA[k].calon[q.pekerja[k].c || 0].nama); return `<article class="rk"><img src="${ikJ(i)}" alt=""><div><h4>${D[i].nama}</h4><small>${pg}, ${had(1 + q.rep / 25, 1, 5).toFixed(1)} bintang${w.length ? `. Pekerja: ${w.join(' dan ')}` : ''}${q.milik.length > 1 ? `. Jual ${q.milik.map(x => D[x].pendek.toLowerCase()).join(', ')}` : ''}</small></div>
+  <section class="d"><div class="stok">${L.map(i => { const q = P.niaga[i], h = (q.sejarah || []).slice(-7), mx = Math.max(1, ...h.map(x => x.j)), pg = PANGKAT.filter(x => q.jumlah >= x[0]).pop()[1], w = KP.filter(k => (q.pekerja || {})[k]).map(k => PEKERJA[k].calon[q.pekerja[k].c || 0].nama); return `<article class="rk"><img src="${ikJ(i)}" alt=""><div><h4>${D[i].nama}</h4><small>${pg}, ${had(1 + q.rep / 25, 1, 5).toFixed(1)} bintang${w.length ? `. Pekerja: ${w.join(', ')}` : ''}${q.milik.length > 1 ? `. Jual ${q.milik.map(x => D[x].pendek.toLowerCase()).join(', ')}` : ''}</small></div>
     <dl><div><dt>Jumlah jualan</dt><dd>${rm(q.jumlah)}</dd></div><div><dt>Malam terbaik</dt><dd>${rm(q.rekod)}</dd></div><div><dt>Pelanggan</dt><dd>${q.layan}</dd></div><div><dt>Duit di tangan</dt><dd>${rm(q.wang)}</dd></div></dl>
     ${h.length ? `<div class="bar">${h.map(x => `<span><b>${Math.round(x.j)}</b><i style="height:${Math.max(3, x.j / mx * 56)}px"></i><em>H${x.h}</em></span>`).join('')}</div><small class="nb">Jualan setiap malam dalam RM</small>` : '<small class="nb">Jualan setiap malam akan muncul di sini selepas gerai ditutup.</small>'}
     <button class="btn" data-sb="${i}">Sambung, hari ${q.hari}</button></article>`; }).join('')}</div></section>
@@ -353,7 +391,7 @@ function lukisUrus() {
     <div class="r"><span>Harga ${id === 'kuih' ? 'sebiji' : id === 'satay' ? '5 cucuk' : 'asas'}<small>${r > 1.12 ? 'Mahal, pelanggan berkurang' : r < .9 ? 'Murah, ramai akan singgah' : 'Harga biasa pasar malam'}</small></span><div class="lk"><button data-h="${id}" data-d="-1" ${h <= d.julat[0] ? 'disabled' : ''} aria-label="Kurangkan harga">−</button><output>${rm(h)}</output><button data-h="${id}" data-d="1" ${h >= d.julat[1] ? 'disabled' : ''} aria-label="Naikkan harga">+</button></div></div></div>`; }).join('')}</div></section>
   <section class="d"><h3>Tapak malam ini</h3><div class="tapak">${TAPAK.map(p => `<button data-t="${p.id}" class="${p.id === S.tapak ? 'a' : ''}" aria-pressed="${p.id === S.tapak}" ${bintang() < p.bintang ? 'disabled' : ''}><b>${p.nama}</b>${bintang() < p.bintang ? `Buka bila cukup ${p.bintang} bintang` : `Sewa ${rm(p.sewa)}. ${p.ket}`}</button>`).join('')}</div></section>
   ${naikPenuh() ? `<section class="d" id="tambahJ"><h3>Tambah jualan</h3>${S.milik.length < MAKS_JUAL ? `<div class="beli">${IDS.filter(i => !S.milik.includes(i)).map(i => kadPekerja(ikJ(i), D[i].nama, D[i].ket, `<button class="btn" data-g="${i}" aria-label="Tambah ${D[i].nama}" ${S.wang < D[i].modal ? 'disabled' : ''}>RM${D[i].modal}</button>`)).join('')}</div><p class="nota">Satu gerai boleh jual sampai ${MAKS_JUAL} jenis. Setiap jualan dapat meja sendiri dan stok pertama percuma.</p>` : `<p class="nota" style="margin:0">Gerai dah penuh dengan ${MAKS_JUAL} jenis jualan.</p>`}${S.milik.length > 1 ? '<p class="nota">Semasa berniaga, leret skrin atau tekan gambar makanan di bawah untuk tukar meja. Kalau tak nak jual sesuatu malam ini, biarkan stoknya kosong.</p>' : ''}</section>` : ''}
-  <section class="d"><h3>Pekerja</h3>${S.notaUpah ? `<p class="nota" style="margin:0 0 10px">Pekerja kini dibayar gaji harian. Upah lama ${rm(S.notaUpah)} dah dipulangkan.</p>` : ''}<div class="beli">${KP.map(k => { const q = S.pekerja[k], o = siapa(k); return kadPekerja(ikon['w:' + k + noCalon(k)], o.nama, !q ? PEKERJA[k].ket : !q.malam && !q.ponteng ? 'Mula kerja malam ini' : `Datang ${q.malam} malam, tak datang ${q.ponteng} malam. Malam lepas: ${q.akhir}`, q ? butangPecat(k) : `<button class="btn" data-w="${k}" ${S.wang < GAJI ? 'disabled' : ''}>Upah</button>`); }).join('')}</div><p class="nota">Gaji ${ringkas(GAJI)} sehari seorang, dibayar bila gerai tutup. Kalau tak datang, tak perlu bayar. Kalau duit tak cukup, mereka berhenti.</p></section>
+  <section class="d"><h3>Pekerja</h3>${S.notaUpah ? `<p class="nota" style="margin:0 0 10px">Pekerja kini dibayar gaji harian. Upah lama ${rm(S.notaUpah)} dah dipulangkan.</p>` : ''}<div class="beli">${KP.filter(k => S.pekerja[k] || bolehUpah(k)).map(k => { const q = S.pekerja[k], o = siapa(k); return kadPekerja(ikon['w:' + k + noCalon(k)], o.nama, !q ? PEKERJA[k].ket : !q.malam && !q.ponteng ? 'Mula kerja malam ini' : `Datang ${q.malam} malam, tak datang ${q.ponteng} malam. Malam lepas: ${q.akhir}`, q ? butangPecat(k) : `<button class="btn" data-w="${k}" ${S.wang < GAJI ? 'disabled' : ''}>Upah</button>`); }).join('')}</div><p class="nota">Gaji ${ringkas(GAJI)} sehari seorang, dibayar bila gerai tutup. Kalau tak datang, tak perlu bayar. Kalau duit tak cukup, mereka berhenti.${S.milik.length < MAKS_JUAL ? ` Pekerja ${S.milik.length < 2 ? 'ketiga dan keempat' : 'keempat'} boleh diupah bila gerai jual ${S.milik.length < 2 ? 'dua dan tiga' : 'tiga'} jenis makanan.` : ''}</p></section>
   <section class="d"><h3>Naik taraf gerai</h3><div class="beli t">${Object.entries(NAIK).map(([k, [n, h, x]]) => `<div><span><b>${n}</b><small>${x}</small></span>${S.naik[k] ? '<span class="ok">Dah ada</span>' : `<button class="btn" data-u="${k}" ${S.wang < h ? 'disabled' : ''}>RM${h}</button>`}</div>`).join('')}</div>${naikPenuh() ? '' : `<p class="nota">Lengkapkan semua naik taraf (${bilNaik()} daripada ${Object.keys(NAIK).length}) untuk buka jualan kedua dan ketiga di gerai ini.</p>`}</section>
   <section class="d"><h3>Radio gerai</h3><div class="beli">${kadPekerja(ikon.radio, S.radio && S.siaran ? S.siaran.n.replace(/[<>&"]/g, '') : 'Radio', !bolehRadio ? 'Siaran langsung hanya boleh dimainkan di qiemx.github.io/jom-niaga' : S.radio ? S.siaran ? 'Radio terpasang di gerai' : 'Belum pilih siaran' : 'Pasang siaran radio Malaysia secara langsung. Pelanggan sabar 10% lebih lama', !bolehRadio ? '' : S.radio ? '<button class="btn" data-r="1">Pilih siaran</button>' : `<button class="btn" data-r="1" ${S.wang < HARGA_RADIO ? 'disabled' : ''}>RM${HARGA_RADIO}</button>`)}</div></section>
   <div class="kaki"><div class="d"><div><span>Duit di tangan</span><b>${rm(S.wang)}</b></div><button class="btn" id="buka" ${stokAda && bol ? '' : 'disabled'}>${stokAda ? bol ? 'Buka gerai' : 'Tak cukup sewa' : 'Beli stok dulu'}</button></div></div></div>`;
@@ -375,7 +413,7 @@ function lukisHud() {
   if (tkKotor) { tkKotor = false; const L = N.pel.filter(c => c.st !== 'datang'); $('tiket').innerHTML = L.map(c => `<button class="tk ${bolehSerah(c) ? 'ada' : ''}" data-c="${c.id}" style="--w:${D[c.s.id].warna}" aria-label="Pesanan ${c.g.userData.nama}: ${c.pesan.map(sebut).join(', ')}"><span class="n"><img src="${ikon['o:' + c.g.userData.i]}" alt="">${c.g.userData.nama}</span><span class="o">${c.st === 'bayar' ? '<span class="it">Kira baki</span>' : c.pesan.map(butir).join('')}</span><i><b></b></i></button>`).join(''); if (N.lukisT) $('tiket').querySelectorAll('.tk').forEach(e => { if (N.lukisT.has(e.dataset.c)) e.style.animation = 'none'; }); N.lukisT = new Set(L.map(c => '' + c.id)); }
   for (const c of N.pel) { const e = $('tiket').querySelector(`[data-c="${c.id}"] i b`); if (e) { const p = c.t / c.sabar; e.style.width = p * 100 + '%'; e.style.background = p > .5 ? '#17835a' : p > .25 ? '#f0a800' : '#d8322b'; } }
   if (siapKotor) { siapKotor = false; $('siap').innerHTML = N.siap.length ? N.siap.map((s, i) => `<button data-i="${i}" aria-label="${sebut(Object.assign({ qty: 1 }, s))}"><img src="${ikon[s.id === 'nasi' ? 'nasi:x' : s.id === 'kuih' ? 'kuih:x' : s.k]}" alt=""></button>`).join('') : '<span>Yang siap dimasak muncul di sini</span>'; }
-  if (tabKotor) { tabKotor = false; const u = {}; N.pel.forEach(c => c.pesan.forEach(t => { if (t.lagi) u[t.id] = (u[t.id] || 0) + 1; })); if (stesen.length === 1) { const s = stesen[0], q = S.stok[s.id] || 0; $('tab').innerHTML = `<div class="satuT ${q < 4 ? 'hb' : ''}"><img src="${ikJ(s.id)}" alt=""><span>${rendah() ? D[s.id].pendek : D[s.id].nama}</span>${KP.filter(kerja).map(k => `<img class="wj" src="${ikon['w:' + k + noCalon(k)]}" alt="${siapa(k).nama} sedang bekerja">`).join('')}<b>Stok ${q}</b></div>`; } else $('tab').innerHTML = stesen.map((s, i) => `<button data-i="${i}" class="${i === idx ? 'a' : ''} ${(S.stok[s.id] || 0) < 4 ? 'hb' : ''}" aria-label="${D[s.id].nama}, stok ${S.stok[s.id]}"><img src="${ikJ(s.id)}" alt=""><u>${rendah() ? '' : D[s.id].pendek + ' '}${S.stok[s.id]}</u>${u[s.id] ? `<em>${u[s.id]}</em>` : ''}</button>`).join('') + (bilPekerja() ? `<span style="display:grid;align-content:center;gap:2px">${KP.filter(kerja).map(k => `<img style="${rendah() ? 'width:24px;height:23px' : 'width:32px;height:30px'};object-fit:contain" src="${ikon['w:' + k + noCalon(k)]}" alt="${siapa(k).nama} sedang bekerja">`).join('')}</span>` : ''); }
+  if (tabKotor) { tabKotor = false; const u = {}; N.pel.forEach(c => c.pesan.forEach(t => { if (t.lagi) u[t.id] = (u[t.id] || 0) + 1; })); if (stesen.length === 1) { const s = stesen[0], q = S.stok[s.id] || 0; $('tab').innerHTML = `<div class="satuT ${q < 4 ? 'hb' : ''}"><img src="${ikJ(s.id)}" alt=""><span>${rendah() ? D[s.id].pendek : D[s.id].nama}</span>${KP.filter(kerja).map(k => `<img class="wj" src="${ikon['w:' + k + noCalon(k)]}" alt="${siapa(k).nama} sedang bekerja">`).join('')}<b>Stok ${q}</b></div>`; } else $('tab').innerHTML = stesen.map((s, i) => `<button data-i="${i}" class="${i === idx ? 'a' : ''} ${(S.stok[s.id] || 0) < 4 ? 'hb' : ''}" aria-label="${D[s.id].nama}, stok ${S.stok[s.id]}"><img src="${ikJ(s.id)}" alt=""><u>${rendah() ? '' : D[s.id].pendek + ' '}${S.stok[s.id]}</u>${u[s.id] ? `<em>${u[s.id]}</em>` : ''}</button>`).join('') + (bilPekerja() ? `<span style="display:grid;grid-auto-flow:column;grid-template-rows:auto auto;align-content:center;gap:2px">${KP.filter(kerja).map(k => `<img style="${rendah() ? 'width:24px;height:23px' : 'width:32px;height:30px'};object-fit:contain" src="${ikon['w:' + k + noCalon(k)]}" alt="${siapa(k).nama} sedang bekerja">`).join('')}</span>` : ''); }
   { const k = KP.find(k => N.w[k] && N.w[k].leka > 0); tegurB.hidden = !k; if (k && tegurB.dataset.k !== k + noCalon(k)) { tegurB.dataset.k = k + noCalon(k); tegurB.textContent = `Tegur ${siapa(k).nama}!`; } }
   $('wang').textContent = rm(S.wang); $('bin').textContent = bintang().toFixed(1); const j = 18 * 60 + Math.min(1, N.t / TEMPOH) * 270, h = Math.floor(j / 60), mn = Math.floor(j % 60 / 5) * 5; $('jamT').textContent = N.t >= TEMPOH ? 'Pelanggan terakhir' : `${h - 12}:${('' + mn).padStart(2, '0')} ${h < 19 ? 'petang' : 'malam'}`; $('jamB').style.width = Math.min(100, N.t / TEMPOH * 100) + '%'; $('laungI').style.transform = `scaleX(${N.laung / 14})`;
   const s = stesen[idx], [tx, sasar] = petuaKini(s); if ($('petua').textContent !== tx) $('petua').textContent = tx; $('kosong').hidden = !s.isiAda();
@@ -425,8 +463,8 @@ radio.lukis = () => {
 /* butang tegur dibuat di sini supaya index.html tak perlu diubah */
 const tegurB = document.createElement('button'); tegurB.className = 'btn m'; tegurB.id = 'tegur'; tegurB.hidden = true; tegurB.style.cssText = 'justify-self:center;grid-column:1/-1'; $('gen').after(tegurB); tegurB.onclick = () => tegur(KP.find(k => N && N.w[k] && N.w[k].leka > 0));
 const jeda = () => { if (layar !== 'niaga') return; layar = 'jeda'; $('henti').hidden = false; bunyi.henti(); radio.segerak(); lukisTetapan(); }, sambung = () => { layar = 'niaga'; $('henti').hidden = true; bunyi.mula(); radio.segerak(); };
-const lukisTetapan = () => { $('bunyi').textContent = 'Bunyi: ' + (S.bunyi ? 'hidup' : 'mati'); $('muzik').textContent = 'Muzik: ' + (S.muzik ? 'hidup' : 'mati'); $('grafik').textContent = 'Grafik: ' + (S.ringan ? 'ringan' : 'cantik'); $('menu').textContent = 'Menu: tukar jualan'; $('menu').dataset.y = ''; const k = KP.find(k => !S.pekerja[k]); $('upah').hidden = !k || !N; if (k) { $('upah').textContent = S.wang >= GAJI ? `Upah ${siapa(k).nama}, ${ringkas(GAJI)} sehari` : `Upah pekerja, perlu ${ringkas(GAJI)}`; $('upah').disabled = S.wang < GAJI; } };
-$('upah').onclick = () => { const k = KP.find(k => !S.pekerja[k]); if (k && upah(k)) { tabKotor = true; lukisTetapan(); umum(`${siapa(k).nama} mula kerja!`); } };
+const lukisTetapan = () => { $('bunyi').textContent = 'Bunyi: ' + (S.bunyi ? 'hidup' : 'mati'); $('muzik').textContent = 'Muzik: ' + (S.muzik ? 'hidup' : 'mati'); $('grafik').textContent = 'Grafik: ' + (S.ringan ? 'ringan' : 'cantik'); $('menu').textContent = 'Menu: tukar jualan'; $('menu').dataset.y = ''; const k = KP.find(k => !S.pekerja[k] && bolehUpah(k)); $('upah').hidden = !k || !N; if (k) { $('upah').textContent = S.wang >= GAJI ? `Upah ${siapa(k).nama}, ${ringkas(GAJI)} sehari` : `Upah pekerja, perlu ${ringkas(GAJI)}`; $('upah').disabled = S.wang < GAJI; } };
+$('upah').onclick = () => { const k = KP.find(k => !S.pekerja[k] && bolehUpah(k)); if (k && upah(k)) { tabKotor = true; lukisTetapan(); umum(`${siapa(k).nama} mula kerja!`); } };
 const setGrafik = () => { ren.shadowMap.enabled = !S.ringan; pentas.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); sesuai(); };
 $('jeda').onclick = jeda; $('sambung').onclick = sambung; $('bunyi').onclick = () => { S.bunyi = !S.bunyi; bunyi.suis(); simpan(); lukisTetapan(); }; $('muzik').onclick = () => { S.muzik = !S.muzik; bunyi.suis(); simpan(); lukisTetapan(); }; $('grafik').onclick = () => { S.ringan = !S.ringan; setGrafik(); simpan(); lukisTetapan(); }; $('menu').onclick = e => { if (!e.target.dataset.y) { e.target.dataset.y = 1; e.target.textContent = 'Malam ini tak dikira. Tekan lagi'; return; } bunyi.mula(); keMenu(); }; $('awal').onclick = () => { bunyi.mula(); layar = 'niaga'; tamatNiaga(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (layar === 'radio') tutupRadio(); jeda(); bunyi.henti(); radio.henti(); } else if (layar !== 'jeda' && bunyi.uji().c && !bunyi.ios) bunyi.mula(); });
@@ -454,34 +492,39 @@ function gerakOrang(g, dt) {
   const c = u.p; if (!c) return; const d = c.tuju.clone().sub(g.position); d.y = 0; const j = d.length(); let r = 0, v = 0; if (j > .05) { v = Math.min(j / dt, c.st === 'pergi' ? 1.3 : 1.75); g.position.addScaledVector(d.normalize(), v * dt); r = Math.atan2(d.x, d.z); } else if (c.st === 'datang') { c.st = 'tunggu'; tkKotor = tabKotor = true; cakap(c, pilihR(KATA.minta).replace('{x}', c.pesan.map(sebut).join(' dan ')).replace(/^./, x => x.toUpperCase()), 3.6); bunyi.ting(); } else if (c.st === 'pergi') { N.keluar = N.keluar.filter(x => x !== c); if (c.el) c.el.remove(); lepas(g); const h = u.hold; while (h.children.length) { buangGeo(h.children[0]); h.remove(h.children[0]); } u.beg.visible = c.jum > 0 || u.beg.visible; u.emosi(1); return; } else r = (kamX - g.position.x) * .15;
   g.rotation.y += Math.atan2(Math.sin(r - g.rotation.y), Math.cos(r - g.rotation.y)) * Math.min(1, dt * 9); u.anim(dt, v, u.hold.children.length > 0); u.payung.visible = !!basah && c.st !== 'tunggu' && c.st !== 'bayar';
 }
-function belumSiap(id) { const ada = {}; N.siap.forEach(s => ada[s.k] = (ada[s.k] || 0) + 1); const L = []; N.pel.filter(c => c.st === 'tunggu').sort((a, b) => a.t - b.t).forEach(c => c.pesan.forEach(t => { if (t.id !== id) return; for (let q = 0; q < t.lagi; q++) { const k = id + ':' + t.v; if (ada[k]) ada[k]--; else L.push(t); } })); return L; }
+/* pesanan yang belum siap dan belum diambil oleh tukang masak lain */
+function belumSiap(id) { const ada = {}; N.siap.forEach(s => ada[s.k] = (ada[s.k] || 0) + 1); for (const k of TUKANG) { const m = N.w[k] && N.w[k].masak; if (m && m.id === id) ada[id + ':' + m.v] = (ada[id + ':' + m.v] || 0) + 1; } const L = []; N.pel.filter(c => c.st === 'tunggu').sort((a, b) => a.t - b.t).forEach(c => c.pesan.forEach(t => { if (t.id !== id) return; for (let q = 0; q < t.lagi; q++) { const k = id + ':' + t.v; if (ada[k]) ada[k]--; else L.push(t); } })); return L; }
 function kerjaPekerja(dt) {
   const sibuk = k => siapa(k).g.userData.sibuk = .7, lambat = k => lerp(1.5, .95, S.pekerja[k].b);
   for (const k of KP) { const w = N.w[k]; if (!w) continue; if (w.leka > 0) w.leka -= dt; else if (N.t < TEMPOH && (w.seli -= dt) <= 0) { w.leka = 14; w.nl++; w.seli = selang(k); umum(`${siapa(k).nama} main telefon!`); } }
   if (tekun('kaunter') && (N.wk -= dt) <= 0) { N.wk = 1.5 * lambat('kaunter'); if (N.baki.length) { const c = N.baki[0]; if (c.wk) { N.baki.shift(); let x = 0; if (R() < peluangSilap('kaunter')) { x = Math.min(c.jum, pilihR([1, 2, 5])); silapKerja('kaunter', `terlebih bagi baki ${ringkas(x)}`); } selesai(c, c.jum - x); lukisBaki(); sibuk('kaunter'); } else c.wk = 1; } else { const c = N.pel.find(bolehSerah); if (c) { serah(c, 1); sibuk('kaunter'); } } }
-  if (!tekun('dapur')) return; const lb = lambat('dapur'), satu = stesen.length === 1;
-  const tambah = id => { diam = true; if (N.buka[id] && G.tambahStok(id)) sibuk('dapur'); diam = false; };
-  if (N.masak) { /* nasi dan kuih: masak satu pesanan penuh sendiri, tanpa mengusik kotak pemain */
-    N.masak.t -= dt; if (R() < dt * 2) sibuk('dapur'); if (N.masak.t > 0) return; const m = N.masak, id = m.id; N.masak = null; N.wd = 1.5 * lb; tabKotor = true;
-    if (R() < peluangSilap('dapur') * .6) return silapKerja('dapur', id === 'nasi' ? 'silap lauk, kena buat balik' : 'silap kuih, kena buat balik');
+  for (const k of TUKANG) if (tekun(k)) masakOleh(k, dt, lambat(k));
+}
+function masakOleh(k, dt, lb) {
+  const w = N.w[k], satu = stesen.length === 1, sibuk = () => siapa(k).g.userData.sibuk = .7; w.diT -= dt;
+  const tambah = id => { diam = true; if (N.buka[id] && G.tambahStok(id)) sibuk(); diam = false; };
+  if (w.masak) { /* nasi dan kuih: masak satu pesanan penuh sendiri, tanpa mengusik kotak pemain */
+    w.masak.t -= dt; if (R() < dt * 2) sibuk(); if (w.masak.t > 0) return; const m = w.masak, id = m.id; w.masak = null; w.wd = 1.5 * lb; tabKotor = true;
+    if (R() < peluangSilap(k) * .6) return silapKerja(k, id === 'nasi' ? 'silap lauk, kena buat balik' : 'silap kuih, kena buat balik');
     diam = true; const ok = belumSiap(id).some(t => t.v === m.v) && G.siapkan(id, m.v, new T.Vector3(st(id).x + .5, 1.15, ZG - .2), m.unit); diam = false; if (ok) G.buat(id); else S.stok[id] += m.unit; return;
   }
-  if (satu && stesen[0].id === 'air' && stesen[0].wip()) { N.wd = .5 * lb; return; } /* paip ditutup sendiri bila cawan penuh; tunggu dulu */
-  if ((N.wd -= dt) > 0) return;
-  /* banyak meja: ambil giliran, dan dahulukan meja yang pemain tak jaga */
-  const n = stesen.length, mula = (N.gl ?? 0) + 1, L = stesen.map((_, i) => stesen[(mula + i) % n]).sort((a, b) => (a.i === idx) - (b.i === idx)); N.wd = satu ? (['nasi', 'kuih'].includes(stesen[0].id) ? 1 : 2.4 * lb) : .6;
-  for (const s of L) if (kerjaDi(s)) { N.gl = s.i; if (!satu && !N.masak) N.wd = 1.5 * lb; return; }
+  if (satu && stesen[0].id === 'air' && stesen[0].wip()) { w.wd = .5 * lb; return; } /* paip ditutup sendiri bila cawan penuh; tunggu dulu */
+  if ((w.wd -= dt) > 0) return;
+  /* banyak meja: jangan berebut meja yang sedang dijaga tukang masak lain. Cukup orang: jaga meja terdekat. Tak cukup: ambil giliran, dahulukan meja yang pemain tak jaga */
+  const n = stesen.length, T_ = TUKANG.filter(tekun), cukup = T_.length >= n, ambil = new Set(T_.filter(o => o !== k && (N.w[o].masak || N.w[o].diT > 0)).map(o => N.w[o].di)), mula = (w.gl ?? 0) + 1, x = tempatKerja(k)[0];
+  const L = stesen.map((_, i) => stesen[(mula + i) % n]).sort((a, b) => ambil.has(a.i) - ambil.has(b.i) || (cukup ? Math.abs(a.x - x) - Math.abs(b.x - x) : (a.i === idx) - (b.i === idx))); w.wd = satu ? (['nasi', 'kuih'].includes(stesen[0].id) ? 1 : 2.4 * lb) : .6;
+  for (const s of L) if (kerjaDi(s)) { w.gl = w.di = s.i; w.diT = 3.5; if (!satu && !w.masak) w.wd = 1.5 * lb; return; }
   function kerjaDi(s) {
     const id = s.id, stok = S.stok[id] || 0;
     if (id === 'nasi' || id === 'kuih') {
       if (stok < (id === 'kuih' ? 8 : 2) && !N.bancuh[id] && N.buka[id] && N.t < TEMPOH - 30) { tambah(id); return !!N.bancuh[id]; }
       const B = belumSiap(id), t = B[B.length - 1]; if (!t || (B.length === 1 && s.isiAda())) return false; if (stok < t.unit) { if (!N.bancuh[id]) tambah(id); return false; }
-      S.stok[id] -= t.unit; tabKotor = true; N.masak = { id, v: t.v, unit: t.unit, t: id === 'nasi' ? 7 : 2.5 + t.unit * 1.1 }; return true;
+      S.stok[id] -= t.unit; tabKotor = true; w.masak = { id, v: t.v, unit: t.unit, t: id === 'nasi' ? t.v.includes('gepuk') ? 8.5 : 7 : 2.5 + t.unit * 1.1 }; return true;
     }
     if (id === 'air' && s.wip()) return false;
-    if (stok > 0 && N.pel.some(c => c.s === s) && R() < peluangSilap('dapur') * .1) { S.stok[id]--; tabKotor = true; silapKerja('dapur', `tertumpah bahan, rugi 1 ${D[id].unit}`); return true; }
+    if (stok > 0 && N.pel.some(c => c.s === s) && R() < peluangSilap(k) * .1) { S.stok[id]--; tabKotor = true; silapKerja(k, `tertumpah bahan, rugi 1 ${D[id].unit}`); return true; }
     if (!stok && !N.bancuh[id] && !s.wip()) { tambah(id); return !!N.bancuh[id]; }
-    const p = perlu(id), h = s.petua(p)[1]; if (!h || !(p || s.wip())) return false; diam = true; const ok = s.tap(h); diam = false; if (ok) sibuk('dapur'); return !!ok;
+    const p = perlu(id), h = s.petua(p)[1]; if (!h || !(p || s.wip())) return false; diam = true; const ok = s.tap(h); diam = false; if (ok) sibuk(); return !!ok;
   }
 }
 function niaga(dt) {
@@ -494,7 +537,7 @@ function niaga(dt) {
   if (bilPekerja()) kerjaPekerja(dt);
   for (const c of N.pel.slice()) {
     if (c.st !== 'tunggu') continue; c.t -= dt * (N.padam ? 1.5 : 1) * (N.t > TEMPOH ? 1.35 : 1); const p = c.t / c.sabar; if (p < .5 && !c.a1) { c.a1 = 1; c.g.userData.emosi(0); } if (p < .24 && !c.a2) { c.a2 = 1; c.g.userData.emosi(-1); cakap(c, pilihR(KATA.cepat)); }
-    c.cek = (c.cek || 0) - dt; if (c.cek <= 0) { c.cek = 1; const t = c.pesan.find(t => t.lagi && (S.stok[t.id] || 0) < (st(t.id).isiAda() ? 0 : t.unit) && !st(t.id).wip() && !st(t.id).isiAda() && !N.siap.some(s => s.id === t.id) && !N.bancuh[t.id] && !(N.masak && N.masak.id === t.id)); c.kering = t ? (c.kering || 0) + 1 : 0; if (t && c.kering > 14) { cakap(c, KATA.habis); S.rep = had(S.rep - 1, 0, 100); N.lari++; pergi(c, 0); continue; } }
+    c.cek = (c.cek || 0) - dt; if (c.cek <= 0) { c.cek = 1; const t = c.pesan.find(t => t.lagi && (S.stok[t.id] || 0) < (st(t.id).isiAda() ? 0 : t.unit) && !st(t.id).wip() && !st(t.id).isiAda() && !N.siap.some(s => s.id === t.id) && !N.bancuh[t.id] && !TUKANG.some(k => N.w[k] && N.w[k].masak && N.w[k].masak.id === t.id)); c.kering = t ? (c.kering || 0) + 1 : 0; if (t && c.kering > 14) { cakap(c, KATA.habis); S.rep = had(S.rep - 1, 0, 100); N.lari++; pergi(c, 0); continue; } }
     if (c.t <= 0) { const m = pilihR(KATA.marah); cakap(c, m); N.komen.push([c.g.userData.i, m, false]); S.rep = had(S.rep - 2.5, 0, 100); N.lari++; N.combo = 0; bunyi.marah(); naikTeks(c.g, 'Lari!', 1); pergi(c, 0); }
   }
   if (N.kc) { const k = N.kc; k.t += dt; const tx = k.st === 2 ? k.s.x - 1.6 : k.s.x - .05; k.x += Math.sign(tx - k.x) * Math.min(Math.abs(tx - k.x), dt * (k.st === 2 ? 2 : .42)); kucing.position.set(k.x, MEJA + Math.abs(Math.sin(k.t * 9)) * .012, ZG - .43); kucing.rotation.y = k.st === 2 ? Math.PI : 0; if (k.st === 0 && k.t > 7) { k.st = 2; const q = Math.min(2, S.stok[k.s.id] || 0); S.stok[k.s.id] -= q; tabKotor = true; umum(q ? `Kucing curi ${q} ${D[k.s.id].unit}!` : 'Kucing merajuk, tak ada apa nak curi'); bunyi.meow(); } if (k.st === 2 && k.x < k.s.x - 1.5) { N.kc = null; kucing.visible = false; } }
@@ -514,13 +557,13 @@ function susunCakap(dt) {
 }
 function kemas(dt) {
   G.masa += dt; const t = G.masa, jalan = layar === 'niaga'; if (N && jalan) niaga(dt); if (N) { stesen.forEach(s => jalan && s.update(dt)); }
-  const u = kam.userData, br = Math.sin(t * .9) * .004; let tx, ty, tz, p, yaw = 0; if (layar === 'tajuk') { const po = kam.aspect < .9; tx = po ? -8.6 : -7.4; ty = 2.32; tz = po ? -3.7 : -4.1; p = po ? -.05 : -.03; yaw = -Math.PI / 2 - (po ? .1 : .08) + Math.sin(t * .16) * .05; } else { tx = stesen[idx] ? stesen[idx].x : 0; ty = u.y; tz = u.z; p = u.p; if (stesen.length > 1 && kam.aspect > 1.1) tx = lerp(tx, (stesen.length - 1) * JARAK / 2, .12); }
+  const u = kam.userData, br = Math.sin(t * .9) * .004; let tx, ty, tz, p, yaw = 0; if (layar === 'tajuk') { const po = kam.aspect < .9; tx = po ? -8.6 : -7.4; ty = 2.32; tz = po ? -3.7 : -4.1; p = po ? -.05 : -.03; yaw = -Math.PI / 2 - (po ? .1 : .08) + Math.sin(t * .16) * .05; } else { tx = stesen[idx] ? stesen[idx].x : 0; ty = u.y; tz = u.z; p = u.p; if (stesen.length > 1 && kam.aspect > 1.1) tx = lerp(tx, xMeja(stesen.length - 1) / 2, .12); }
   const e = 1 - Math.exp(-dt * 7); kamX += (tx - kamX) * e; kam.position.set(kamX + sway.x * .05, lerp(kam.position.y, ty, e) + br * .3, lerp(kam.position.z, tz, e)); kam.rotation.order = 'YXZ'; kam.rotation.x = lerp(kam.rotation.x, p - sway.y * .05, e); kam.rotation.y = lerp(kam.rotation.y, yaw - sway.x * .12, e);
   const px = layar === 'tajuk' ? 0 : kamX; pusat = px; lampu.position.set(px - .75, 3.9, .55); lampu.target.position.set(px, .9, -1); muka.position.set(px, 2.05, -1.35); lor.forEach((l, i) => { l.position.x = px + (i - 1) * 4.4; l.position.z = layar === 'tajuk' ? -4 : -5.6; }); langit.position.x = px;
   orang.forEach(g => gerakOrang(g, dt)); if (N) susunCakap(dt);
   for (const f of terbang.slice()) { f.t += dt / f.d; const k = Math.min(1, f.t), b = f.b || f.ke.position.clone().add(new T.Vector3(0, 1.0 * (f.ke.userData.o.tinggi || 1), .33)); f.m.position.lerpVectors(f.a, b, k); f.m.position.y += Math.sin(k * Math.PI) * .22; f.m.rotation.y = k * 3; if (k >= 1) { terbang.splice(terbang.indexOf(f), 1); f.akhir(); } }
   for (const s of asapP) if (s.visible) { const q = s.userData; q.t += dt / q.d; if (q.t >= 1) { s.visible = false; continue; } s.position.x += q.vx * dt; s.position.y += q.vy * dt; const z = q.s * (1 + q.t * 2.4); s.scale.set(z, z, 1); s.material.opacity = Math.sin(q.t * Math.PI) * .3; }
-  for (const k of KP) { const g = siapa(k).g, u = g.userData, lk = !!N && !!N.w[k] && N.w[k].leka > 0; if (g.visible) { /* berdiri di hujung meja sebelah dalam, menghadap pelanggan; berpaling ke tengah bila main telefon */ const dkt = kam.aspect < .9, sb = k === 'dapur' ? 1 : -1, hd = Math.PI + sb * (lk ? 1.35 : .22); g.position.x = (sb > 0 ? (stesen.length - 1) * JARAK : 0) + sb * (dkt ? .665 : rendah() ? .76 : .86); g.position.z = ZG - (dkt ? .42 : .2); g.rotation.y += Math.atan2(Math.sin(hd - g.rotation.y), Math.cos(hd - g.rotation.y)) * Math.min(1, dt * 6); u.sibuk = Math.max(0, u.sibuk - dt); u.anim(dt, 0, lk || u.sibuk > 0); u.telefon.visible = lk; if (lk) u.kepala.rotation.x += .4; } }
+  for (const k of KP) { const g = siapa(k).g, u = g.userData, lk = !!N && !!N.w[k] && N.w[k].leka > 0; if (g.visible) { /* berdiri sebelah dalam, menghadap pelanggan; berpaling bila main telefon */ const [px_, pz_, sb] = tempatKerja(k), hd = Math.PI + (sb || 1) * (lk ? 1.35 : sb ? .22 : 0); g.position.x = px_; g.position.z = ZG - pz_; g.rotation.y += Math.atan2(Math.sin(hd - g.rotation.y), Math.cos(hd - g.rotation.y)) * Math.min(1, dt * 6); u.sibuk = Math.max(0, u.sibuk - dt); u.anim(dt, 0, lk || u.sibuk > 0); u.telefon.visible = lk; if (lk) u.kepala.rotation.x += .4; } }
   /* tangan */
   const al = stesen[idx] ? stesen[idx].alat : 'tiada'; for (const k in tangan.userData.alat) tangan.userData.alat[k].visible = k === al; tangan.visible = layar !== 'tajuk'; const po = kam.aspect < .9, rehat = new T.Vector3(kamX + (po ? .3 : .42), MEJA + .13 + Math.sin(t * 1.4) * .006, po ? -.12 : -.22); if (cap) { cap.t += dt / .34; const k = Math.sin(Math.min(1, cap.t) * Math.PI); tangan.position.lerpVectors(rehat, cap.p, k * .96); tangan.position.y += k * .02; if (cap.t >= 1) cap = null; } else tangan.position.lerp(rehat, 1 - Math.exp(-dt * 14)); tangan.rotation.y = .28;
   /* cahaya, malam, hujan */
@@ -537,7 +580,7 @@ function gelung(t) { if (henti) return; requestAnimationFrame(gelung); const d =
 /* browser hanya benarkan bunyi selepas sentuhan pertama, jadi pemain menekan sekali untuk masuk.
    Kalau bunyi dah dibenarkan (contohnya app yang diinstall), terus masuk. */
 async function masuk() {
-  $('radioB').innerHTML = `<img src="${ikon.radio}" alt="">`; const buka = () => { bunyi.mula(); $('muat').hidden = true; }; if (!bunyi.ios) bunyi.mula(); /* iPhone: tunggu sentuhan dulu */ await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if ((!c && !bunyi.ios) || c && c.state === 'running' || !S.bunyi) return buka();
+  $('radioB').innerHTML = `<img src="${ikon.radio}" alt="">`; const buka = () => { bunyi.mula(); $('muat').hidden = true; berita(); }; if (!bunyi.ios) bunyi.mula(); /* iPhone: tunggu sentuhan dulu */ await new Promise(r => setTimeout(r, 250)); const c = bunyi.uji().c; if ((!c && !bunyi.ios) || c && c.state === 'running' || !S.bunyi) return buka();
   $('muatB').parentNode.hidden = true; $('muatT').textContent = 'Pasar Malam Simulator'; const b = $('masuk'); b.hidden = false; $('muat').onclick = buka;
 }
 async function mula(d) {

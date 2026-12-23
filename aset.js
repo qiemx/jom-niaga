@@ -162,6 +162,14 @@ const ASET = (() => {
       k.add(kubah(1, .5, 14, 7), ['#8e1408', '#d42a14'], x, y, z, { s: [.034 * s, .024 * s, .03 * s], j: .22 });
       for (let i = 0; i < 6; i++) k.add(bola(.004, 5, 4), '#ffb35c', x + (rnd() - .5) * .04 * s, y + .02 * s, z + (rnd() - .5) * .03 * s, { s });
     },
+    /* ayam gepuk: ayam goreng yang ditumbuk pecah, disapu sambal */
+    gepuk: (k, x, y, z, s = 1, ry = 0) => {
+      const c = Math.cos(ry), t = Math.sin(ry), at = (lx, ly, lz) => [x + (lx * c + lz * t) * s, y + ly * s, z + (-lx * t + lz * c) * s];
+      [[0, 0, .036, 1.35, 1.05], [-.036, .014, .024, 1.2, 1], [.03, -.022, .022, 1.1, 1.2], [-.018, -.03, .02, 1.3, .9], [.02, .028, .021, 1, 1.1]].forEach(([a, b, r, u, v], i) => k.add(bola(r, 11, 8), ['#8a430f', i % 2 ? '#eaa544' : '#d98a2e'], ...at(a, .014, b), { s: [u * s, .42 * s, v * s], r: [0, ry + i, 0], j: .26 }));
+      for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .02 + rnd() * .036; k.add(kotak(.009, .005, .007), i % 3 ? '#f0b75a' : '#b5651d', ...at(Math.cos(a) * r * 1.2, .026 + rnd() * .005, Math.sin(a) * r), { r: [rnd(), rnd() * 3, rnd()], s, j: .2 }); }
+      k.add(sil(.007, .009, .045, 8), '#fff1d8', ...at(.066, .017, .006), { r: [0, ry, -PI / 2], s }).add(bola(.011, 8, 6), '#fff1d8', ...at(.09, .018, .006), { s });
+      for (let i = 0; i < 6; i++) k.add(bola(.012, 8, 6), ['#8e1408', '#d42a14'], ...at(-.028 + i * .011, .027, Math.sin(i * 1.9) * .014), { s: [1.2 * s, .5 * s, s], j: .2 });
+    },
   };
   const KUIH = {
     karipap: (k, x, y, z, s = 1, ry = 0) => {
@@ -257,6 +265,11 @@ const ASET = (() => {
   function bakul(w, d, h, warna) { const k = new Kit(); k.add(kotak(w, .006, d), warna, 0, .004, 0); for (const q of [-1, 1]) { for (let i = 0; i < 3; i++) k.add(kotak(w, h * .2, .007), warna, 0, h * (.14 + i * .34), q * d / 2).add(kotak(.007, h * .2, d), warna, q * w / 2, h * (.14 + i * .34), 0); for (let i = 0; i <= 8; i++) k.add(kotak(.007, h, .006), warna, -w / 2 + i * w / 8, h / 2, q * d / 2).add(kotak(.006, h, .007), warna, q * w / 2, h / 2, -d / 2 + i * d / 8); k.add(kotak(w + .016, .008, .016), warna, 0, h, q * d / 2).add(kotak(.016, .008, d + .016), warna, q * w / 2, h, 0); } return k.mesh(M.kilat); }
   function bekasPutih() { const k = new Kit(); for (let i = 0; i < 4; i++) k.add(kotakBulat(.15, .034, .13, .008), i % 2 ? '#ffffff' : '#eef1f0', (i % 2) * .006, .018 + i * .037, 0, { r: [0, (i - 1.5) * .06, 0] }); return k.mesh(); }
   const mangkuk = (r, h, warna) => new Kit().add(larik([[0, 0], [r * .55, 0], [r * .85, h * .45], [r, h], [r * .94, h], [r * .78, h * .5], [r * .5, .006], [0, .006]], 24), warna).mesh(M.kilat);
+  /* lesung batu dan alu untuk menggepuk ayam */
+  function lesung(r = .092) {
+    const k = new Kit(), w = ['#5f6167', '#8d9097']; k.add(larik([[0, 0], [r * .8, 0], [r * .86, .012], [r * .72, .022], [r * .98, .055], [r * 1.04, .078], [r * .92, .08], [r * .74, .05], [r * .4, .034], [0, .032]], 26), w, 0, 0, 0, { j: .12 }); return k.mesh();
+  }
+  const alu = () => new Kit().add(larik([[0, 0], [.024, .004], [.03, .022], [.022, .05], [.014, .09], [.016, .145], [.02, .155], [0, .165]], 16), ['#74777e', '#a3a6ad'], 0, 0, 0, { j: .1 }).mesh();
   function acuan(r = .135) {
     const k = new Kit(); k.add(larik([[0, 0], [r, 0], [r + .008, .02], [r, .02], [r - .008, .007], [0, .007]], 32), '#3a3230');
     k.add(donat(r + .003, .004, 6, 32), '#c98d3a', 0, .02, 0, { r: [PI / 2, 0, 0] }); k.add(kapsul(.009, .07, 8), '#1d1918', 0, .012, r + .04, { r: [PI / 2, 0, 0] }); return k.mesh(M.besi);
@@ -509,5 +522,5 @@ const ASET = (() => {
     const p = new T.PMREMGenerator(renderer), e = p.fromScene(s, .03).texture; p.dispose(); return e;
   }
 
-  return { T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
+  return { T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, lesung, alu, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
 })();
