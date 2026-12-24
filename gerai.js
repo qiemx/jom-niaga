@@ -7,7 +7,7 @@ const GERAI = (() => {
   /* harga: asas pasaran; julat: had harga pasar malam biasa; tambah: beza harga ikut jenis */
   const DATA = {
     apam: { nama: 'Apam balik', pendek: 'Apam', harga: 3, julat: [1, 4], tambah: { jagung: 1 }, kos: .8, modal: 180, unit: 'keping', warna: '#d8322b', ket: 'Tuang, tabur, lipat', v: { kacang: 'apam kacang', jagung: 'apam jagung' }, ikon: 'kacang', habis: 'Adunan habis', buat: 'Bancuh adunan' },
-    lekor: { nama: 'Keropok lekor', pendek: 'Lekor', harga: 5, julat: [2, 6], tambah: { losong: 1 }, kos: 1.8, modal: 200, unit: 'bungkus', warna: '#1c6fd0', ket: 'Goreng rangup atau kukus', v: { goreng: 'lekor goreng', losong: 'keropok losong' }, ikon: 'goreng', habis: 'Lekor mentah habis', buat: 'Uli lekor lagi' },
+    lekor: { nama: 'Keropok lekor', pendek: 'Lekor', harga: 5, julat: [2, 6], tambah: { rebus: 1 }, kos: 1.8, modal: 200, unit: 'bungkus', warna: '#1c6fd0', ket: 'Goreng rangup atau rebus', v: { goreng: 'lekor goreng', rebus: 'lekor rebus' }, ikon: 'goreng', habis: 'Lekor mentah habis', buat: 'Uli lekor lagi' },
     nasi: { nama: 'Nasi berlauk', pendek: 'Nasi', harga: 6.5, julat: [5, 10], lauk: 1.5, gepuk: 3.5, kos: 2.6, modal: 300, unit: 'bungkus', warna: '#1f9a6d', ket: 'Susun lauk ikut pesanan, dan gepuk ayam', ikon: 'x', basi: 1, habis: 'Nasi habis', buat: 'Tanak nasi lagi' },
     kuih: { nama: 'Kuih-muih', pendek: 'Kuih', harga: .6, julat: [.4, 1], kos: .2, modal: 150, unit: 'biji', warna: '#e85a94', ket: 'Kira dan isi kotak', ikon: 'x', basi: 1, habis: 'Kuih habis', buat: 'Buat kuih lagi' },
     air: { nama: 'Air balang', pendek: 'Air', harga: 3, julat: [2, 5], tambah: { mangga: 1 }, kos: .7, modal: 130, unit: 'cawan', warna: '#f2b21d', ket: 'Tuang sampai garis merah', v: { bandung: 'sirap bandung', tebu: 'air tebu', cincau: 'air cincau', mangga: 'jus mangga' }, ikon: 'bandung', habis: 'Air habis', buat: 'Bancuh air lagi' },
@@ -81,7 +81,7 @@ const GERAI = (() => {
       const s = asas('lekor', G); s.alat = 'senduk';
       s.letak(A.dapur(.46, .42, 1), -.24, 0, -.16); s.letak(A.apiBiru(.09, 18), -.24, .064, -.16); const kw = s.letak(A.kuali(.2), -.24, .082, -.16);
       const gor = A.lekorTimbun(24, .125, 2).mesh(A.bahanMasak('#cdbfae')); s.letak(gor, -.24, .15, -.16); gor.visible = false;
-      s.letak(A.dapur(.36, .36, 1), .3, 0, -.18); s.letak(A.apiBiru(.08, 16), .3, .064, -.18); s.letak(A.pengukus(.145), .3, .078, -.18);
+      s.letak(A.dapur(.36, .36, 1), .3, 0, -.18); s.letak(A.apiBiru(.08, 16), .3, .064, -.18); s.letak(A.pengukus(.145), .3, .078, -.18); s.letak(new A.Kit().add(A.sil(.134, .134, .004, 30), '#b9cdc9').mesh(A.M.kilat), .3, .138, -.18);
       const los = A.lekorTimbun(16, .1, 2).mesh(A.bahanMasak('#cfc4b8')); s.letak(los, .3, .115, -.18); los.visible = false;
       s.letak(A.dulang(.3, .18, .025).mesh(A.M.besi), -.22, 0, .23); s.letak(A.daun(.28, .16), -.22, .006, .23); s.letak(A.lekorTimbun(17, .068, 2).mesh(A.bahanMasak('#b9aa9b')), -.22, .008, .23).scale.x = 1.5;
       const tk = A.dulang(.3, .18, .04, '#e9d9b8').mesh(); s.letak(tk, .2, 0, .23); const siap = [0, 1, 2].map(i => { const m = A.lekorTimbun(9, .055, 1).mesh(A.bahanMasak('#cf8730')); s.letak(m, .12 + i * .08, .01 + (i % 2) * .012, .23, i); m.visible = false; return m; });
@@ -95,7 +95,7 @@ const GERAI = (() => {
         if (n === 'mentah') { if (K.st) return G.kata('Kuali tengah penuh'); const q = G.gunaMaks('lekor', 3); if (!q) return; K = { st: 1, t: 0, n: q }; G.bunyi.desis(); G.asap(s.dunia(-.24, .2, -.16), 5); }
         else if (n === 'kuali') { if (!K.st) return s.tap('mentah'); if (K.st === 1) return G.kata('Pucat lagi, tunggu warna keemasan'); if (K.st === 2) { if (tos + K.n > 6) return G.kata('Dulang penuh, bungkus dulu'); tos += K.n; K = { st: 0, t: 0, n: 0 }; G.bunyi.tabur(); G.buat('lekor'); } else { K = { st: 0, t: 0, n: 0 }; G.bunyi.buang(); } }
         else if (n === 'toskan') { if (!tos) return G.kata('Belum ada lekor goreng yang siap'); if (!G.siapkan('lekor', 'goreng', s.dunia(.2, .1, .23))) return; tos--; }
-        else { if (!P.st) { const q = G.gunaMaks('lekor', 3); if (!q) return; P = { st: 1, t: 0, n: q }; G.bunyi.pop(); } else if (P.st === 1) return G.kata('Belum empuk, tunggu wap naik'); else { if (!G.siapkan('lekor', 'losong', s.dunia(.3, .2, -.18))) return; if (!--P.n) P.st = 0; G.buat('lekor'); } }
+        else { if (!P.st) { const q = G.gunaMaks('lekor', 3); if (!q) return; P = { st: 1, t: 0, n: q }; G.bunyi.pop(); } else if (P.st === 1) return G.kata('Belum empuk, tunggu wap naik'); else { if (!G.siapkan('lekor', 'rebus', s.dunia(.3, .2, -.18))) return; if (!--P.n) P.st = 0; G.buat('lekor'); } }
         papar(); return true;
       };
       s.update = dt => {
@@ -109,7 +109,7 @@ const GERAI = (() => {
       s.petua = p => {
         if (K.st === 2) return ['Keemasan! Tekan kuali untuk angkat', 'kuali']; if (K.st === 3) return ['Hangus! Tekan kuali untuk buang', 'kuali'];
         if (p && p.v === 'goreng') return tos ? ['Tekan dulang untuk bungkus lekor', 'toskan'] : K.st ? ['Tunggu sampai keemasan…', null] : ['Tekan lekor mentah untuk goreng', 'mentah'];
-        if (p) return P.st === 2 ? ['Tekan pengukus untuk bungkus losong', 'kukus'] : P.st ? ['Tunggu losong empuk…', null] : ['Tekan pengukus untuk kukus losong', 'kukus'];
+        if (p) return P.st === 2 ? ['Tekan periuk untuk bungkus lekor rebus', 'kukus'] : P.st ? ['Tunggu lekor empuk…', null] : ['Tekan periuk untuk rebus lekor', 'kukus'];
         return ['Goreng awal sikit, nanti tak kelam-kabut', null];
       };
       return s;

@@ -90,7 +90,7 @@ function pindah(l) {
   lain.forEach(i => { P.niaga[i] = Object.assign(baru(), { mula: 1, milik: [i], stok: { [i]: (l.stok || {})[i] || 0 }, harga: l.harga && l.harga[i] ? satu(l.harga, i) : {} }); }); P.aktif = a; P.tetapan = { bunyi: l.bunyi !== false, muzik: l.muzik !== false, ringan: !!l.ringan };
 }
 const bintang = () => had(1 + S.rep / 25, 1, 5), hargaPasar = id => D[id].harga, harga = id => had(S.harga[id] ?? D[id].harga, ...D[id].julat);
-/* harga satu pesanan: harga asas, campur beza jenis (jagung, losong, daging, mangga) atau lauk ketiga */
+/* harga satu pesanan: harga asas, campur beza jenis (jagung, rebus, daging, mangga) atau lauk ketiga */
 const hargaItem = t => t.id === 'kuih' ? harga('kuih') * t.unit : harga(t.id) + (t.id === 'nasi' ? Math.max(0, t.v.split(',').length - 2) * D.nasi.lauk + (t.v.includes('gepuk') ? D.nasi.gepuk : 0) : (D[t.id].tambah || {})[t.v] || 0);
 const ringkas = n => rm(n).replace('.00', ''), senaraiHarga = id => id === 'kuih' ? `3 biji ${ringkas(harga(id) * 3)}, 5 biji ${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}, 3 lauk ${ringkas(harga(id) + D.nasi.lauk)}, ayam gepuk ${ringkas(harga(id) + D.nasi.gepuk)}` : Object.keys(D[id].v).map(v => { const h = hargaItem({ id, v }); return `${v} ${ringkas(h)}${id === 'satay' ? ` (${rm(h / 5)} secucuk)` : ''}`; }).join(', ');
 const tandaHarga = id => id === 'kuih' ? `5 biji\n${ringkas(harga(id) * 5)}` : id === 'nasi' ? `2 lauk ${ringkas(harga(id))}\n3 lauk ${ringkas(harga(id) + D.nasi.lauk)}\nAyam gepuk ${ringkas(harga(id) + D.nasi.gepuk)}` : id === 'air' ? `Air ${ringkas(harga(id))}\nMangga ${ringkas(harga(id) + 1)}` : Object.keys(D[id].v).map(v => `${v} ${ringkas(hargaItem({ id, v }))}`).join('\n') + (id === 'satay' ? '\n(5 cucuk)' : '');
@@ -211,7 +211,7 @@ function binaPekerja(k, i, o) {
 }
 async function binaDunia(kemajuan) {
   pentas.environment = A.persekitaran(ren); ren.shadowMap.enabled = false; ren.setPixelRatio(1); ren.setSize(128, 128, false); await kemajuan(.2, 'Goreng contoh…');
-  const V = { apam: ['kacang', 'jagung'], lekor: ['goreng', 'losong'], nasi: ['x'], kuih: ['x'], air: ['bandung', 'tebu', 'cincau', 'mangga'], satay: ['ayam', 'daging'] };
+  const V = { apam: ['kacang', 'jagung'], lekor: ['goreng', 'rebus'], nasi: ['x'], kuih: ['x'], air: ['bandung', 'tebu', 'cincau', 'mangga'], satay: ['ayam', 'daging'] };
   for (const id in V) for (const v of V[id]) ikon[id + ':' + v] = ikonkan(A.produk(id, v), id === 'air' ? [.35, .45, 1.1] : undefined, 1.12);
   for (const n in A.WNASI) ikon['n:' + n] = ikonkan(A.bahagian('nasi', n), undefined, 1.15); for (const n in A.LAUK) ikon['l:' + n] = ikonkan(A.bahagian('lauk', n), [.3, 1.3, 1], 1.2); for (const n in A.KUIH) ikon['q:' + n] = ikonkan(A.bahagian('kuih', n), undefined, 1.2); await kemajuan(.45, 'Pasang lampu…');
   orang = A.PELAKON.map((o, i) => { const g = A.orang(o); g.userData.i = i; g.userData.nama = o.nama; return g; });
