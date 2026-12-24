@@ -125,15 +125,15 @@ const GERAI = (() => {
       });
       /* lesung ayam gepuk: tekan tiga kali */
       s.letak(A.lesung(), .29, 0, .26); const alu = s.letak(A.alu(), .322, .045, .262); alu.scale.setScalar(.82); alu.rotation.set(.25, 0, -.62); const ag = new A.Kit(); A.LAUK.gepuk(ag, 0, 0, 0, .8, .6); const agm = s.letak(ag.mesh(A.M.kilat), .28, .046, .262); s.hit('gepuk', .3, 0, .255, .2, .09, .2);
-      const alas = new T.Group(); s.letak(alas, 0, .003, .25); const kt = new A.Kit(); kt.add(A.kotak(.3, .003, .24), ['#b98848', '#c99a5b'], 0, 0, 0, { j: .05 }).add(A.kotak(.2, .001, .17), '#3b8a34', 0, .0025, 0, { j: .1 }); alas.add(kt.mesh()); const atas = new T.Group(); atas.position.y = .004; alas.add(atas);
-      s.hit('alas', 0, 0, .25, .34, .1, .24);
+      const alas = new T.Group(); s.letak(alas, 0, .003, .345); const kt = new A.Kit(); kt.add(A.kotak(.3, .003, .24), ['#b98848', '#c99a5b'], 0, 0, 0, { j: .05 }).add(A.kotak(.2, .001, .17), '#3b8a34', 0, .0025, 0, { j: .1 }); alas.add(kt.mesh()); const atas = new T.Group(); atas.position.y = .004; alas.add(atas);
+      s.hit('alas', 0, 0, .345, .33, .03, .25);
       const T4 = [[.075, .02], [-.075, .025], [.01, .068], [-.045, -.055], [.055, -.05]];
       const lukis = () => { while (atas.children.length) atas.remove(atas.children[0]); if (!pg) return; const k = new A.Kit(); A.beras(k, A.WNASI[pg.n], .068, .04, 70); const nm = k.mesh(); nm.position.z = -.005; atas.add(nm); pg.l.forEach((l, i) => { const q = new A.Kit(); A.LAUK[l](q, T4[i][0], .012, T4[i][1], .95, i * 1.3); atas.add(q.mesh(A.M.kilat)); }); };
       const kunci = () => pg.n + '|' + pg.l.slice().sort().join(',');
       s.wip = () => 0; s.isiAda = () => !!pg; s.kosongkan = () => { if (pg) G.pulang('nasi', .5); pg = null; tumbuk = 0; lukis(); };
       s.tap = n => {
         if (n.startsWith('n:')) { const j = n.slice(2); if (pg) { if (pg.l.length) return G.kata('Dah ada nasi. Tekan Buang kalau salah'); pg.n = j; } else { if (!G.guna('nasi', 1)) return; pg = { n: j, l: [] }; } G.bunyi.tabur(); }
-        else if (n === 'alas') { if (!pg) return G.kata('Ceduk nasi dulu'); if (!pg.l.length) return G.kata('Letak lauk dulu'); if (!G.siapkan('nasi', kunci(), s.dunia(0, .08, .25))) return; pg = null; tumbuk = 0; G.buat('nasi'); G.bunyi.pop(); }
+        else if (n === 'alas') { if (!pg) return G.kata('Ceduk nasi dulu'); if (!pg.l.length) return G.kata('Letak lauk dulu'); if (!G.siapkan('nasi', kunci(), s.dunia(0, .08, .345))) return; pg = null; tumbuk = 0; G.buat('nasi'); G.bunyi.pop(); }
         else if (n === 'gepuk') {
           if (!pg) return G.kata('Ceduk nasi dulu'); if (pg.l.includes('gepuk')) return G.kata('Dah letak ayam gepuk'); if (pg.l.length >= 4) return G.kata('Penuh dah, bungkus');
           hentak = 1; G.bunyi.buang(); G.asap(s.dunia(.29, .1, .26), 1, '#ffd9a0'); if (++tumbuk >= GEPUK) { tumbuk = 0; pg.l.push('gepuk'); G.bunyi.pop(); }
@@ -156,14 +156,14 @@ const GERAI = (() => {
         const x = -.32 + (i % 3) * .32, z = i < 3 ? -.34 : -.055, k = new A.Kit();
         if (n === 'karipap') { s.letak(A.bakul(.28, .23, .06, '#f4f7f8'), x, 0, z); for (let q = 0; q < 17; q++) A.KUIH.karipap(k, -.09 + (q % 4) * .06 + (A.rnd() - .5) * .02, .008 + Math.floor(q / 12) * .03, -.075 + Math.floor(q / 4) % 3 * .072, 1.2, A.rnd() * 6); }
         else { s.letak(A.dulangBulat(.142), x, 0, z); const t = { onde: .046, serimuka: .05, lapis: .048, ketayap: .038, donat: .032 }[n]; for (let q = 0; q < 7; q++) { const a = q * Math.PI / 3; A.KUIH[n](k, q < 6 ? Math.cos(a) * .082 : 0, .009, q < 6 ? Math.sin(a) * .082 : 0, 1.3, (A.rnd() - .5) * .4); } for (let q = 0; q < 3; q++) { const a = q * 2.1 + .5; A.KUIH[n](k, Math.cos(a) * .043, .009 + t, Math.sin(a) * .043, 1.3, A.rnd()); } A.KUIH[n](k, 0, .009 + t * 2, 0, 1.3, .3); }
-        s.letak(k.mesh(A.M.kilat), x, 0, z); s.hit(n, x, 0, z, .31, .1, .25);
+        s.letak(k.mesh(A.M.kilat), x, 0, z); s.hit(n, x, 0, i < 3 ? z : z + .015, .31, .1, i < 3 ? .25 : .28);
       });
-      const kotak = new T.Group(); s.letak(kotak, 0, 0, .235); kotak.add(A.dulang(.32, .19, .035, '#ffffff').mesh()); const isi = new T.Group(); isi.position.y = .006; kotak.add(isi); s.hit('kotak', 0, 0, .235, .36, .1, .23);
+      const kotak = new T.Group(); s.letak(kotak, 0, 0, .35); /* jauh sikit dari pinggan supaya tak tersalah tekan */ kotak.add(A.dulang(.32, .19, .035, '#ffffff').mesh()); const isi = new T.Group(); isi.position.y = .006; kotak.add(isi); s.hit('kotak', 0, 0, .35, .36, .035, .21);
       const kira = () => { const o = {}; kt.forEach(k => o[k] = (o[k] || 0) + 1); return o; }, kunci = () => Object.entries(kira()).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, n]) => k + ':' + n).join(',');
       const lukis = () => { while (isi.children.length) isi.remove(isi.children[0]); kt.forEach((n, i) => { const k = new A.Kit(); A.KUIH[n](k, 0, 0, 0, 1.2, .2); const m = k.mesh(A.M.kilat); m.position.set(-.108 + (i % 4) * .072, 0, i < 4 ? -.043 : .043); isi.add(m); }); };
       s.isiAda = () => kt.length > 0; s.kosongkan = () => { G.pulang('kuih', kt.length); kt = []; lukis(); };
       s.tap = n => {
-        if (n === 'kotak') { if (!kt.length) return G.kata('Kotak kosong. Pilih kuih dulu'); if (!G.siapkan('kuih', kunci(), s.dunia(0, .08, .235), kt.length)) return; kt = []; G.buat('kuih'); }
+        if (n === 'kotak') { if (!kt.length) return G.kata('Kotak kosong. Pilih kuih dulu'); if (!G.siapkan('kuih', kunci(), s.dunia(0, .08, .35), kt.length)) return; kt = []; G.buat('kuih'); }
         else { if (kt.length >= 8) return G.kata('Kotak dah penuh'); if (!G.guna('kuih', 1)) return; kt.push(n); G.bunyi.pop(); } lukis(); return true;
       };
       s.update = () => { };
