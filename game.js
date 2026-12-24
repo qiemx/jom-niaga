@@ -113,7 +113,7 @@ const kunciStrim = u => /streamtheworld/.test(u) ? u.replace(/\.\w+$/, '').repla
 const radio = (() => {
   let el = null, kini = '', status = '', gagal = '', t = 0, lain = null, ambilT = 0; const r = { get status() { return status; }, get lain() { return lain; }, lukis: () => { } };
   const lapor = x => { if (x === status) return; status = x; r.lukis(); };
-  const patut = () => bolehRadio && S.radio && S.siaran && S.bunyi && !document.hidden && $('muat').hidden && ['niaga', 'radio', 'urus', 'tutup'].includes(layar);
+  const patut = () => bolehRadio && S.radio && S.siaran && S.bunyi && !document.hidden && $('muat').hidden && ['niaga', 'radio', 'kira', 'urus', 'tutup'].includes(layar);
   r.hidup = () => !!kini; r.main = () => status === 'main';
   r.henti = () => { clearTimeout(t); if (el && kini) { el.pause(); el.removeAttribute('src'); el.load(); } kini = ''; if (status !== 'gagal') lapor(''); };
   const rosak = () => { gagal = kini; r.henti(); lapor('gagal'); if (layar === 'niaga') umum(`Siaran ${S.siaran.n} tak dapat dimainkan`); };
@@ -297,9 +297,9 @@ function selesai(c, dapat, tegur) {
 }
 function lukisBaki() {
   const c = N && N.baki[0], el = $('baki'); el.hidden = !c; if (!c) return; const b = Math.round((c.beri - c.jum) * 100) / 100, o = new Set([b]); let g = 0; while (o.size < 3 && g++ < 60) { const x = Math.round((b + pilihR([-5, -2, -1, -.5, .5, 1, 2, 5])) * 100) / 100; if (x > 0) o.add(x); }
-  el.innerHTML = `<p><img src="${ikon['o:' + c.g.userData.i]}" alt=""><span>${c.g.userData.nama} beri ${rm(c.beri)} untuk ${rm(c.jum)}. Berapa bakinya?</span></p><div>${[...o].sort((a, b) => a - b).map(x => `<button class="btn" data-b="${x}">${rm(x)}</button>`).join('')}</div>`;
+  el.innerHTML = `<p><img src="${ikon['o:' + c.g.userData.i]}" alt=""><span>${c.g.userData.nama} beri ${rm(c.beri)} untuk ${rm(c.jum)}. Berapa bakinya?</span><button class="kiraB" data-kira aria-label="Buka kalkulator, game dijeda">${GKIRA}Kira</button></p><div>${[...o].sort((a, b) => a - b).map(x => `<button class="btn" data-b="${x}">${rm(x)}</button>`).join('')}</div>`;
 }
-$('baki').onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const c = N.baki.shift(), x = +b.dataset.b, betul = Math.round((c.beri - c.jum) * 100) / 100; if (x === betul) selesai(c, c.jum); else if (x > betul) selesai(c, c.beri - x, 'Eh, lebih ni… rezeki saya!'); else { umum(`Baki sebenar ${rm(betul)}`); selesai(c, c.jum, 'Baki saya tak cukup ni!'); } lukisBaki(); };
+$('baki').onclick = e => { if (e.target.closest('[data-kira]')) return bukaKira(); const b = e.target.closest('[data-b]'); if (!b) return; const c = N.baki.shift(), x = +b.dataset.b, betul = Math.round((c.beri - c.jum) * 100) / 100; if (x === betul) selesai(c, c.jum); else if (x > betul) selesai(c, c.beri - x, 'Eh, lebih ni… rezeki saya!'); else { umum(`Baki sebenar ${rm(betul)}`); selesai(c, c.jum, 'Baki saya tak cukup ni!'); } lukisBaki(); };
 
 /* ---------- jam permainan ---------- */
 let jadual = []; const setTimeout2 = (t, f) => jadual.push({ t, f });
@@ -360,12 +360,12 @@ function tunjuk(l) { layar = l; $('radioB').hidden = l !== 'niaga' || !S.radio; 
 const ikJ = id => ikon[id + ':' + D[id].ikon];
 const lukisSuis = () => { const m = S.bunyi; $('suis').setAttribute('aria-pressed', m); $('suis').setAttribute('aria-label', m ? 'Matikan bunyi' : 'Hidupkan bunyi'); $('suis').classList.toggle('mati', !m); };
 $('suis').onclick = () => { S.bunyi = !S.bunyi; bunyi.mula(); bunyi.suis(); simpan(); lukisSuis(); radio.segerak(); };
+const GKIRA = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 26" aria-hidden="true"><rect x="3" y="1.5" width="18" height="23" rx="3.5" fill="#26262e"/><rect x="6" y="4.5" width="12" height="5" rx="1.2" fill="#cfe3b8"/><path d="M7 13h2.4M10.8 13h2.4M14.6 13H17M7 17h2.4M10.8 17h2.4M14.6 17H17M7 21h2.4M10.8 21h2.4" stroke="#fff" stroke-width="2.4"/><path d="M14.6 21H17" stroke="#ff8a1f" stroke-width="2.4"/></svg>';
 /* BERITA: apa yang baru dalam versi ini. Tukar VERSI_GAME (tarikh) dan senarai ini setiap kali ada update.
    Pemain lama nampak sekali sahaja. Pemain baru tak nampak, sebab semuanya memang baru bagi mereka. */
-const VERSI_GAME = '2026-12-23c', BERITA = {
-  tarikh: '23 Disember', isi: [
-    ['satay:ayam', 'Berhenti dan jual semula', 'Jualan yang ditambah boleh dihentikan bila-bila masa. Duit dan rekod kekal, dan jual semula percuma.'],
-    [() => mukaPekerja('dapur'), 'Pekerja tak pernah habis', 'Setiap kali pecat pekerja, calon baru yang berlainan terus datang minta kerja.']],
+const VERSI_GAME = '2026-12-24', BERITA = {
+  tarikh: '24 Disember', isi: [
+    [() => 'data:image/svg+xml,' + encodeURIComponent(GKIRA), 'Kalkulator kira baki', 'Tak sempat kira? Tekan Kira bila pelanggan bayar. Game berhenti sekejap, jadi makanan tak hangus dan pelanggan tak lari.']],
 };
 const kotak = $('henti').cloneNode(false); kotak.id = 'berita'; kotak.hidden = true; kotak.style.zIndex = 20; kotak.setAttribute('role', 'dialog'); kotak.setAttribute('aria-modal', 'true'); $('henti').after(kotak);
 { const g = document.createElement('style'); g.textContent = '#berita>div{grid-template-columns:1fr;max-height:100%;overflow-y:auto}#berita ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}#berita li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}#berita img{width:58px;height:56px;object-fit:contain}#berita b{display:block;font:400 19px/1.15 var(--fon)}#berita span{font:700 15px/1.35 Nunito,sans-serif;color:#6a5c4a}@media(max-height:520px){#berita ul{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}#berita li{grid-template-columns:36px 1fr;gap:8px;align-items:start}#berita img{width:36px;height:36px}#berita b{font-size:16px}#berita span{font-size:14px;line-height:1.3}}#berita .btn{position:sticky;bottom:0}'; document.head.append(g); }
@@ -485,6 +485,38 @@ $('gen').onclick = () => { if (N.padam > 0 && --N.padam === 0) { $('gen').hidden
   const p = document.createElement('div'); p.id = 'radioP'; p.className = 'skrin tengah'; p.hidden = true; p.innerHTML = '<div><div class="kepalaR"><h2>Pilih siaran</h2><p id="statusR" role="status"></p><button class="btn m" id="tutupR">Siap</button></div><div id="senaraiR"></div></div>'; document.body.append(p); $('tutupR').onclick = () => tutupRadio();
   $('senaraiR').onclick = e => { const x = e.target.closest('button'); if (!x) return; if (x.dataset.k === 'mati') return radio.pilih(null); if (x.dataset.k === 'cuba') return radio.muat(); const [i, j] = x.dataset.k.split('.'), q = i === 'l' ? radio.lain[j] : { n: SIARAN[i][1][j][0], u: SIARAN[i][1][j][1] }; radio.pilih(q); };
 }
+/* kalkulator untuk kira baki. layar 'kira' menghentikan masa game: makanan tak hangus dan pelanggan tak lari */
+{
+  const g = document.createElement('style'); g.textContent = `
+.kiraB{flex:none;margin-left:auto;display:grid;justify-items:center;gap:1px;min-width:52px;min-height:50px;padding:4px 6px;border-radius:12px;background:var(--kuning);color:#17171c;box-shadow:0 3px 0 #b98a00;font:400 14px/1 var(--fon)}.kiraB svg{width:24px;height:26px}
+#kiraP{z-index:12}#kiraP>div{display:grid;grid-template-columns:1fr;gap:9px;width:min(100%,400px);max-height:100%;padding:14px;text-align:left;overflow-y:auto}#kiraP .atasK{display:flex;align-items:center;gap:10px}#kiraP h2{font-size:23px;flex:1;text-align:left}#kiraP p{margin:0;font:700 14px/1.3 Nunito,sans-serif;color:#6a5c4a;text-align:left}#kiraP .kiri{display:grid;gap:9px;align-content:start}
+#kiraP .btn{font-size:17px;min-height:46px;padding:5px 6px}#kiraP .atasK .btn{padding:5px 14px;font-size:16px}#kiraP .cip{display:grid;grid-template-columns:1fr 1fr;gap:8px}#kiraP .cip div{font:400 19px/1.2 var(--fon);color:#17171c}#kiraP .cip small{display:block;font:700 13px/1.2 Nunito,sans-serif;color:#6a5c4a}
+#skrinK{background:#dfe8d2;border:3px solid #b9c6a6;border-radius:12px;padding:6px 12px;text-align:right;color:#17171c;font:400 32px/1.1 var(--fon);overflow:hidden;white-space:nowrap}#skrinK small{display:block;min-height:19px;font:700 15px/19px Nunito,sans-serif;color:#4b5540}
+#kunciK{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(44px,52px);gap:7px}#kunciK button{border-radius:12px;background:#fff;border:3px solid var(--garis);font:400 23px/1 var(--fon);color:#17171c;padding:0;touch-action:manipulation}#kunciK button.o{background:#ffe48a;border-color:#dcb52f}#kunciK button.s{background:var(--hijau);border-color:#0e5a3c;color:#fff;grid-row:span 2}#kunciK button:active{transform:translateY(2px)}
+@media(max-height:520px){.kiraB{min-width:46px;min-height:46px;font-size:13px}.kiraB svg{width:20px;height:22px}#kiraP>div{grid-template-columns:1fr 1fr;width:min(100%,680px);padding:9px 12px;gap:12px;align-items:start}#kiraP h2{font-size:20px}#kiraP .kiri{gap:7px}#skrinK{font-size:27px;padding:4px 10px}#kunciK{grid-auto-rows:minmax(44px,50px);gap:6px}#ruang #baki p img,#hud #baki p img{display:none}#hud #baki .btn{font-size:15px;padding:2px 0}}
+@media(max-height:660px) and (orientation:portrait){#kiraP p{display:none}#kiraP>div{padding:8px 12px 12px;gap:7px}#kiraP .kiri{gap:7px}#skrinK{font-size:27px;padding:3px 10px}#kunciK{grid-auto-rows:44px;gap:5px}#kiraP .btn{min-height:44px}}`; document.head.append(g);
+  const p = document.createElement('div'); p.id = 'kiraP'; p.className = 'skrin tengah'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Kalkulator');
+  p.innerHTML = `<div><div class="kiri"><div class="atasK"><h2>Kalkulator</h2><button class="btn" id="tutupK">Tutup</button></div><p id="notaK"></p><div class="cip" id="cipK"></div><div id="skrinK" role="status"></div></div><div id="kunciK">${['C', '⌫', '÷', '×', '7', '8', '9', '−', '4', '5', '6', '+', '1', '2', '3', '=', '0', '00', '.'].map(k => `<button data-k="${k}" class="${'÷×−+C⌫'.includes(k) ? 'o' : k === '=' ? 's' : ''}" aria-label="${{ C: 'Padam semua', '⌫': 'Padam satu', '÷': 'bahagi', '×': 'darab', '−': 'tolak', '+': 'tambah', '=': 'sama dengan', '.': 'titik' }[k] || k}">${k}</button>`).join('')}</div></div>`; document.body.append(p);
+  $('tutupK').onclick = () => tutupKira(); $('kunciK').onclick = e => { const b = e.target.closest('[data-k]'); if (b) tekanKira(b.dataset.k); };
+}
+let K = { a: '', o: '', b: '', siap: 0 };
+const hitungK = () => { const a = +K.a || 0, b = +K.b || 0, x = K.o === '+' ? a + b : K.o === '−' ? a - b : K.o === '×' ? a * b : b ? a / b : NaN; return Number.isFinite(x) && Math.abs(x) < 1e7 ? String(Math.round(x * 100) / 100) : ''; };
+const papar = v => v.replace('-', '−'), duaT = v => papar(/\.\d$/.test(v) ? v + '0' : v);
+function lukisKira() { $('skrinK').innerHTML = `<small>${K.siap ? `${duaT(K.siap[0])} ${K.siap[1]} ${duaT(K.siap[2])} =` : K.o ? `${duaT(K.a)} ${K.o}` : ''}</small>${K.siap ? papar((+K.a).toFixed(2)) : papar(K.o ? K.b || '0' : K.a || '0')}`; }
+function tekanKira(k) {
+  bunyi.pop(); const kosong = () => K = { a: '', o: '', b: '', siap: 0 };
+  if (k === 'C') kosong();
+  else if (k === '=') { if (K.o && K.b) { const r = hitungK(), l = [K.a || '0', K.o, K.b]; kosong(); if (r) { K.a = r; K.siap = l; } } }
+  else if ('+−×÷'.includes(k)) { if (K.o && K.b) { const r = hitungK(); kosong(); K.a = r; } K.siap = 0; if (K.a) K.o = k; }
+  else if (k === '⌫') { if (K.siap) kosong(); else if (K.b) K.b = K.b.slice(0, -1); else if (K.o) K.o = ''; else K.a = K.a.slice(0, -1); }
+  else { if (K.siap) kosong(); const m = K.o ? 'b' : 'a', v = K[m]; if (k === '.') { if (!v.includes('.')) K[m] = (v || '0') + '.'; } else if (!/\.\d\d$/.test(v) && v.length < 7) K[m] = (v === '0' ? '' : v) + (k === '00' && (!v || v === '0' || /\.\d$/.test(v)) ? '0' : k); }
+  lukisKira();
+}
+function bukaKira() {
+  const c = N && N.baki[0]; if (!c || layar !== 'niaga') return; layar = 'kira'; K = { a: '', o: '', b: '', siap: 0 };
+  $('notaK').textContent = 'Game dijeda. Lepas kira, tutup dan pilih baki.'; $('cipK').innerHTML = `<div><small>Duit diberi</small>${rm(c.beri)}</div><div><small>Harga asal</small>${rm(c.jum)}</div>`; lukisKira(); $('kiraP').hidden = false; $('tutupK').focus({ preventScroll: true }); radio.segerak();
+}
+function tutupKira() { $('kiraP').hidden = true; if (layar === 'kira') layar = 'niaga'; radio.segerak(); }
 let asalR = '';
 function bukaRadio() { if (!S.radio || !bolehRadio || !$('radioP').hidden) return; asalR = layar; if (layar === 'niaga') layar = 'radio'; $('radioP').hidden = false; senaraiSiaran(); $('senaraiR').scrollTop = 0; radio.muat(); radio.segerak(); }
 function tutupRadio() { $('radioP').hidden = true; if (layar === 'radio') layar = 'niaga'; if (asalR === 'urus') lukisUrus(); radio.segerak(); }
@@ -523,7 +555,7 @@ function sentuh(x, y) {
   if (u.kucing) { N.kc.st = 2; bunyi.halau(); umum('Syuh! Kucing lari'); return; } if (u.radio) return bukaRadio(); if (u.pekerja) return tegur(u.pekerja); if (u.orang) { const c = u.orang.userData.p; if (c) serah(c); return; } u.st.tap(u.nama); capai(h.point, u.st.alat); hala(u.st, 1);
 }
 let cap = null; function capai(p, alat) { cap = { p: p.clone(), t: 0 }; }
-addEventListener('keydown', e => { if (layar === 'jeda' && (e.key === 'Escape' || e.key === 'p')) return sambung(); if (layar !== 'niaga') return; if (e.key === 'ArrowRight') hala(idx + 1); else if (e.key === 'ArrowLeft') hala(idx - 1); else if (+e.key) hala(+e.key - 1); else if (e.key === ' ' && document.activeElement === kanvas) { const c = N.pel.find(bolehSerah); if (c) serah(c); } else if (e.key === 'Escape' || e.key === 'p') jeda(); });
+addEventListener('keydown', e => { if (layar === 'kira') { const k = { Enter: '=', '/': '÷', '*': '×', '-': '−', Backspace: '⌫', Delete: 'C', ',': '.' }[e.key] || e.key; if (e.key === 'Escape') tutupKira(); else if ('0123456789.+−×÷=⌫C'.includes(k) && !(e.key === 'Enter' && document.activeElement.closest('#kiraP button'))) { e.preventDefault(); tekanKira(k); } return; } if (layar === 'jeda' && (e.key === 'Escape' || e.key === 'p')) return sambung(); if (layar !== 'niaga') return; if (e.key === 'ArrowRight') hala(idx + 1); else if (e.key === 'ArrowLeft') hala(idx - 1); else if (+e.key) hala(+e.key - 1); else if (e.key === ' ' && document.activeElement === kanvas) { const c = N.pel.find(bolehSerah); if (c) serah(c); } else if (e.key === 'Escape' || e.key === 'p') jeda(); });
 addEventListener('resize', () => { sesuai(); tabKotor = tkKotor = true; if (N) N.pel.concat(N.keluar).forEach(c => { if (c.el) c.el._w = 0; }); });
 
 /* ---------- gelung ---------- */
