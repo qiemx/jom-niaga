@@ -16,11 +16,13 @@ const GERAI = (() => {
   const NK = { karipap: 'karipap', serimuka: 'seri muka', onde: 'onde-onde', lapis: 'kuih lapis', ketayap: 'ketayap', donat: 'donat' };
   const NL = { ayam: 'ayam', ikan: 'ikan', telur: 'telur', sayur: 'sayur', sambal: 'sambal', gepuk: 'ayam gepuk' };
 
+  const kosongkanKump = h => { while (h.children.length) { const c = h.children[0]; c.traverse(q => { if (q.geometry) q.geometry.dispose(); }); h.remove(c); } };
   function asas(id, G) {
     const grp = new T.Group(), s = { id, grp, hits: [], sasar: {}, hook: null };
     s.letak = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; grp.add(m); return m; };
     s.hit = (nama, x, y, z, w, h, d) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), A.M.biasa); m.visible = false; m.position.set(x, y + h / 2, z); m.userData = { st: s, nama }; grp.add(m); s.hits.push(m); const o = new T.Object3D(); o.position.set(x, y + h + .05, z); grp.add(o); s.sasar[nama] = o; };
     s.cincin = (x, y, z) => { const c = A.cincin(); c.position.set(x, y, z); grp.add(c); G.billboard.push(c); return c; };
+    s.cabut = m => { m.traverse(q => { if (q.geometry) q.geometry.dispose(); }); grp.remove(m); }; /* buang terus dari memori */
     s.dunia = (x, y, z) => grp.localToWorld(new T.Vector3(x, y, z));
     s.wip = () => 0; s.desis = () => 0; s.suara = () => ({ goreng: s.desis() }); s.isiAda = () => false; s.kosongkan = () => { };
     return s;
@@ -128,7 +130,7 @@ const GERAI = (() => {
       const alas = new T.Group(); s.letak(alas, 0, .003, .345); const kt = new A.Kit(); kt.add(A.kotak(.3, .003, .24), ['#b98848', '#c99a5b'], 0, 0, 0, { j: .05 }).add(A.kotak(.2, .001, .17), '#3b8a34', 0, .0025, 0, { j: .1 }); alas.add(kt.mesh()); const atas = new T.Group(); atas.position.y = .004; alas.add(atas);
       s.hit('alas', 0, 0, .345, .33, .03, .25);
       const T4 = [[.075, .02], [-.075, .025], [.01, .068], [-.045, -.055], [.055, -.05]];
-      const lukis = () => { while (atas.children.length) atas.remove(atas.children[0]); if (!pg) return; const k = new A.Kit(); A.beras(k, A.WNASI[pg.n], .068, .04, 70); const nm = k.mesh(); nm.position.z = -.005; atas.add(nm); pg.l.forEach((l, i) => { const q = new A.Kit(); A.LAUK[l](q, T4[i][0], .012, T4[i][1], .95, i * 1.3); atas.add(q.mesh(A.M.kilat)); }); };
+      const lukis = () => { kosongkanKump(atas); if (!pg) return; const k = new A.Kit(); A.beras(k, A.WNASI[pg.n], .068, .04, 70); const nm = k.mesh(); nm.position.z = -.005; atas.add(nm); pg.l.forEach((l, i) => { const q = new A.Kit(); A.LAUK[l](q, T4[i][0], .012, T4[i][1], .95, i * 1.3); atas.add(q.mesh(A.M.kilat)); }); };
       const kunci = () => pg.n + '|' + pg.l.slice().sort().join(',');
       s.wip = () => 0; s.isiAda = () => !!pg; s.kosongkan = () => { if (pg) G.pulang('nasi', .5); pg = null; tumbuk = 0; lukis(); };
       s.tap = n => {
@@ -160,7 +162,7 @@ const GERAI = (() => {
       });
       const kotak = new T.Group(); s.letak(kotak, 0, 0, .35); /* jauh sikit dari pinggan supaya tak tersalah tekan */ kotak.add(A.dulang(.32, .19, .035, '#ffffff').mesh()); const isi = new T.Group(); isi.position.y = .006; kotak.add(isi); s.hit('kotak', 0, 0, .35, .36, .035, .21);
       const kira = () => { const o = {}; kt.forEach(k => o[k] = (o[k] || 0) + 1); return o; }, kunci = () => Object.entries(kira()).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, n]) => k + ':' + n).join(',');
-      const lukis = () => { while (isi.children.length) isi.remove(isi.children[0]); kt.forEach((n, i) => { const k = new A.Kit(); A.KUIH[n](k, 0, 0, 0, 1.2, .2); const m = k.mesh(A.M.kilat); m.position.set(-.108 + (i % 4) * .072, 0, i < 4 ? -.043 : .043); isi.add(m); }); };
+      const lukis = () => { kosongkanKump(isi); kt.forEach((n, i) => { const k = new A.Kit(); A.KUIH[n](k, 0, 0, 0, 1.2, .2); const m = k.mesh(A.M.kilat); m.position.set(-.108 + (i % 4) * .072, 0, i < 4 ? -.043 : .043); isi.add(m); }); };
       s.isiAda = () => kt.length > 0; s.kosongkan = () => { G.pulang('kuih', kt.length); kt = []; lukis(); };
       s.tap = n => {
         if (n === 'kotak') { if (!kt.length) return G.kata('Kotak kosong. Pilih kuih dulu'); if (!G.siapkan('kuih', kunci(), s.dunia(0, .08, .35), kt.length)) return; kt = []; G.buat('kuih'); }
@@ -181,10 +183,10 @@ const GERAI = (() => {
       s.tap = n => {
         const b = B.find(b => b.v === n); if (!b) return;
         if (!b.st) { if (!G.guna('air', 1)) return; b.cw = A.cawan(b.v, 0); s.letak(b.cw, b.x, .006, Z); b.st = 1; b.isi = 0; G.bunyi.tuangMula(b.v); }
-        else if (b.st === 1) { if (b.isi < .3) return; const q = b.isi >= .8 ? 1 : .4; if (!G.siapkan('air', b.v, s.dunia(b.x, .1, Z), 1, q)) return; s.grp.remove(b.cw); b.st = 0; G.bunyi.tuangHenti(b.v); G.kata(b.isi >= .92 && b.isi <= 1.04 ? 'Ngam-ngam garis!' : q < 1 ? 'Kurang penuh, pelanggan mungkin merungut' : 'Cun!'); G.buat('air'); }
+        else if (b.st === 1) { if (b.isi < .3) return; const q = b.isi >= .8 ? 1 : .4; if (!G.siapkan('air', b.v, s.dunia(b.x, .1, Z), 1, q)) return; s.cabut(b.cw); b.st = 0; G.bunyi.tuangHenti(b.v); G.kata(b.isi >= .92 && b.isi <= 1.04 ? 'Ngam-ngam garis!' : q < 1 ? 'Kurang penuh, pelanggan mungkin merungut' : 'Cun!'); G.buat('air'); }
         jt[b.v].visible = b.st === 1; return true;
       };
-      s.update = dt => B.forEach(b => { if (b.st === 1) { b.isi += dt / 2.6 * Math.min(1.15, G.laju()); b.cw.userData.cecair.scale.y = Math.min(1.2, .02 + b.isi * .93); b.cw.userData.cecair.scale.x = b.cw.userData.cecair.scale.z = .96; if (G.pembantu() && b.isi >= .97) return s.tap(b.v); if (b.isi > 1.22) { b.st = 0; s.grp.remove(b.cw); jt[b.v].visible = false; G.bunyi.tuangHenti(b.v); G.bunyi.limpah(); G.kata('Melimpah! Satu cawan terbuang'); G.titis(s.dunia(b.x, .1, Z), A.AIR[b.v]); } } });
+      s.update = dt => B.forEach(b => { if (b.st === 1) { b.isi += dt / 2.6 * Math.min(1.15, G.laju()); b.cw.userData.cecair.scale.y = Math.min(1.2, .02 + b.isi * .93); b.cw.userData.cecair.scale.x = b.cw.userData.cecair.scale.z = .96; if (G.pembantu() && b.isi >= .97) return s.tap(b.v); if (b.isi > 1.22) { b.st = 0; s.cabut(b.cw); jt[b.v].visible = false; G.bunyi.tuangHenti(b.v); G.bunyi.limpah(); G.kata('Melimpah! Satu cawan terbuang'); G.titis(s.dunia(b.x, .1, Z), A.AIR[b.v]); } } });
       s.petua = p => { const t = B.find(b => b.st === 1); if (t) return t.isi > .78 ? ['Berhenti sekarang!', t.v] : ['Tekan lagi bila sampai garis merah', null]; return p ? [`Tekan balang ${DATA.air.v[p.v]}`, p.v] : ['Tekan balang untuk tuang air', null]; };
       return s;
     },
@@ -200,7 +202,7 @@ const GERAI = (() => {
       s.tap = n => {
         if (n === 'kipas') { kipas = 3.5; G.bunyi.kipas(); for (let i = 0; i < 8; i++) G.asap(s.dunia((Math.random() - .5) * .8, .12, -.2), 1, '#ff9a3a'); return true; }
         if (n[0] !== 's') { const k = K.find(k => !k.st); if (!k) return G.kata('Tempat bakar penuh'); if (!G.guna('satay', 1)) return; k.v = n; k.st = 1; k.t = 0; k.a = 0; k.m = A.sataySet(n); s.letak(k.m, k.x, .108, -.19); G.bunyi.desis(); G.asap(s.dunia(k.x, .15, -.2), 3); return k; }
-        const k = K[+n[1]]; if (!k.st) return G.kata('Pilih satay ayam atau daging'); if (k.st === 2) { k.st = 3; k.t = 0; k.p = 1; G.bunyi.desis(); G.asap(s.dunia(k.x, .15, -.2), 3); } else if (k.st === 4) { if (!G.siapkan('satay', k.v, s.dunia(k.x, .15, -.2))) return; s.grp.remove(k.m); k.st = 0; G.buat('satay'); } else if (k.st === 5) { s.grp.remove(k.m); k.st = 0; G.bunyi.buang(); } else return G.kata(k.st === 1 ? 'Belum boleh balik lagi' : 'Sikit lagi nak masak'); return k;
+        const k = K[+n[1]]; if (!k.st) return G.kata('Pilih satay ayam atau daging'); if (k.st === 2) { k.st = 3; k.t = 0; k.p = 1; G.bunyi.desis(); G.asap(s.dunia(k.x, .15, -.2), 3); } else if (k.st === 4) { if (!G.siapkan('satay', k.v, s.dunia(k.x, .15, -.2))) return; s.cabut(k.m); k.st = 0; G.buat('satay'); } else if (k.st === 5) { s.cabut(k.m); k.st = 0; G.bunyi.buang(); } else return G.kata(k.st === 1 ? 'Belum boleh balik lagi' : 'Sikit lagi nak masak'); return k;
       };
       s.update = dt => {
         kipas = Math.max(0, kipas - dt); const f = G.laju() * (kipas ? 1.9 : 1); pg.userData.bara.material.color.setScalar((kipas ? 1.9 : 1) + Math.sin(G.masa * 5) * .12); kp.rotation.y = kipas ? Math.sin(G.masa * 26) * .5 : 0; kp.position.y = kipas ? .05 : 0;
