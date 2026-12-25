@@ -20,14 +20,14 @@ const HIAS = {
   karpet: ['Karpet merah', 40, 2, 'Bentang di depan gerai'], bendera: ['Bendera kecil', 40, 2, 'Berkibar di atas bumbung'], pokok: ['Pokok bunga', 50, 2, 'Sepasang pasu bunga raya'], menu: ['Papan menu', 60, 3, 'Harga nampak dari jauh'],
   tanglung: ['Tanglung', 80, 3, 'Bergantung di depan kanopi'], belon: ['Tiang belon', 90, 4, 'Dua tiang belon di tepi gerai'], neon: ['Papan neon', 130, 4, 'Menyala atas bumbung'], maskot: ['Si Ketupat', 180, 5, 'Maskot yang melambai orang'],
 }, KANOPI = { kuning: ['Kuning', '#ffc61a'], merah: ['Merah', '#e0342b'], biru: ['Biru', '#1c6fd0'], hijau: ['Hijau', '#1f9a5a'], pink: ['Merah jambu', '#f0508c'], ungu: ['Ungu', '#7a3fa8'] }, HARGA_KANOPI = 20;
-/* pekerja: gaji RM20 hingga RM50 semalam (S.gaji), dibayar bila gerai tutup dan hanya kalau dia datang.
+/* pekerja: gaji RM20 hingga RM80 semalam, bermula RM50 (S.gaji), dibayar bila gerai tutup dan hanya kalau dia datang.
    Tiga jenis perangai: r rajin (tak pernah main telefon), b biasa, m malas. Gaji rendah menambah ponteng, silap dan lambat.
    Setiap nilai: [pada gaji RM50, tambahan pada gaji RM20]. telefon = purata kali semalam. harap = gaji paling rendah yang dia terima */
 const PERANGAI = {
   r: { nama: 'Rajin', ponteng: [.02, .08], telefon: [0, 0], silap: [.015, .025], lambat: [.95, .2], harap: 35 },
   b: { nama: 'Kerja biasa', ponteng: [.07, .13], telefon: [.35, .6], silap: [.05, .06], lambat: [1.1, .2], harap: 30 },
   m: { nama: 'Kaki telefon', ponteng: [.15, .2], telefon: [1.1, 1.2], silap: [.12, .1], lambat: [1.3, .2], harap: 20 },
-}, GAJI_MIN = 20, GAJI_MAKS = 50;
+}, GAJI_MIN = 20, GAJI_ASAL = 50, GAJI_MAKS = 80;
 const SEBAB = ['demam', 'motor rosak', 'ada kenduri', 'telefon tak berjawab', 'terlajak tidur'], PEKERJA = {
   dapur: { ket: 'Jaga dapur: tolong masak ikut pesanan, angkat sebelum hangus dan tambah stok bila habis', apron: '#d8322b', calon: [
     { nama: 'Pak Man', kulit: '#b07a50', gaya: 'topi', aksen: '#d8322b', baju: '#fff6e4', seluar: '#33405c', misai: 1 },
@@ -366,8 +366,10 @@ function keMenu() {
 }
 const nasib = (q, h) => { const x = Math.sin(q.id * 971.3 + h * 78.23) * 43758.5; return x - Math.floor(x); }; /* tetap untuk malam itu, jadi buka semula gerai tak mengubahnya */
 /* pekerja dari simpanan lama belum ada j: guna nilai b yang lama */
-const jenisP = q => q.j || (q.b >= .55 ? 'r' : q.b >= .42 ? 'b' : 'm'), gajiK = k => had((S.gaji || {})[k] || GAJI_MAKS, GAJI_MIN, GAJI_MAKS);
-const sifat = (k, n) => { const [a, t] = PERANGAI[jenisP(S.pekerja[k])][n]; return a + t * (GAJI_MAKS - gajiK(k)) / (GAJI_MAKS - GAJI_MIN); };
+const jenisP = q => q.j || (q.b >= .55 ? 'r' : q.b >= .42 ? 'b' : 'm'), gajiK = k => had((S.gaji || {})[k] || GAJI_ASAL, GAJI_MIN, GAJI_MAKS);
+/* atas RM50: lebih = 0 hingga 1. Ponteng, telefon dan silap berkurang, kerja dan masak lebih laju */
+const lebihG = k => Math.max(0, gajiK(k) - GAJI_ASAL) / (GAJI_MAKS - GAJI_ASAL), lajuG = k => 1 + .45 * lebihG(k);
+const sifat = (k, n) => { const [a, t] = PERANGAI[jenisP(S.pekerja[k])][n], G = gajiK(k); return G <= GAJI_ASAL ? a + t * (GAJI_ASAL - G) / (GAJI_ASAL - GAJI_MIN) : n === 'lambat' ? a / lajuG(k) : a * (1 - .65 * lebihG(k)); };
 const selang = k => { const n = sifat(k, 'telefon'); return n ? 8 - Math.log(1 - R()) * TEMPOH / n : 1e9; }, peluangSilap = k => sifat(k, 'silap');
 function masukKerja(k) { N.w[k] = { leka: 0, seli: selang(k), nl: 0, ns: 0, wd: 2 + R() * 1.5, masak: null, di: -1, diT: 0 }; }
 function upah(k) { if (S.pekerja[k] || S.wang < gajiK(k) || !bolehUpah(k)) return false; S.pekerja[k] = orangBaru(S)(k); if (N) masukKerja(k); bunyi.menang(); lihatPekerja(); hudKotor = true; return true; }
@@ -419,7 +421,7 @@ const VERSI_GAME = '2026-12-25b', BERITA = {
     ['h:neon', 'Hias kedai', 'Tengok kedai dari depan, dan guna duit di tangan untuk beli hiasan. Kedai cantik tarik lebih ramai pelanggan.'],
     [() => 'data:image/svg+xml,' + encodeURIComponent(GTULIS), 'Tulis ayat sendiri', 'Tekan Hias kedai, kemudian Tulisan. Ayat anda keluar di kain depan gerai.'],
     [() => mukaPekerja('dapur'), 'Pekerja rajin dah ada', 'Lebih separuh pekerja kini rajin dan tak pernah main telefon. Perangai mereka nampak selepas dua malam bekerja.'],
-    [() => 'data:image/svg+xml,' + encodeURIComponent(GGAJI), 'Gaji boleh ubah', 'Tetapkan gaji setiap pekerja, RM20 hingga RM50, di buku kira-kira. Gaji rendah buat mereka kurang bersemangat.']],
+    [() => 'data:image/svg+xml,' + encodeURIComponent(GGAJI), 'Gaji boleh ubah', 'Tetapkan gaji setiap pekerja, RM20 hingga RM80, di buku kira-kira. Gaji tinggi, kerja lebih laju. Gaji rendah, mudah ponteng.']],
 };
 const GTULIS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 24"><rect x="1.500" y="3" width="27" height="18" rx="2" fill="#d8322b"/><path d="M1.500 17.500q7-3 13.500 0t13.500-1V19a2 2 0 0 1-2 2h-23a2 2 0 0 1-2-2z" fill="#ffd21f"/><path d="M6 8.500h13M6 12.500h8" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><path d="M16.500 15l1-3.200 7.200-7.200 2.300 2.300-7.200 7.200z" fill="#fff6e4" stroke="#1d1512" stroke-width="1.100"/></svg>';
 const GGAJI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 24"><rect x="2" y="4" width="26" height="16" rx="3" fill="#17835a"/><rect x="4.6" y="6.6" width="20.800" height="10.800" rx="1.6" fill="none" stroke="#cfeedd" stroke-width="1.400"/><circle cx="15" cy="12" r="3.500" fill="#ffd21f"/></svg>';
@@ -483,7 +485,7 @@ function hentiJual(id) {
   S.milik = S.milik.filter(i => i !== id); S.rehat = rehatJ().filter(i => i !== id).concat(id); S.stok[id] = 0; S.wang = Math.round((S.wang + balik) * 100) / 100; notaJ = `${D[id].nama} dah dihentikan.${balik ? ` Baki stok dipulangkan ${rm(balik)}.` : ''}`; idx = 0; bunyi.pop(); binaGerai(S.milik);
 }
 function sambungJual(id) { if (!rehatJ().includes(id) || S.milik.length >= MAKS_JUAL) return; S.rehat = rehatJ().filter(i => i !== id); S.milik.push(id); S.stok[id] = S.stok[id] || 0; notaJ = `${D[id].nama} dijual semula. Jangan lupa beli stok.`; bunyi.menang(); binaGerai(S.milik); }
-const barisGaji = k => { const n = gajiK(k); return `<div class="gj"><span>Gaji sehari<small>${n >= 45 ? 'Semangat kerja tinggi' : n >= 35 ? 'Semangat sederhana' : 'Rendah, mudah ponteng'}</small></span><div class="lk"><button data-gj="${k}" data-d="-1" ${n <= GAJI_MIN ? 'disabled' : ''} aria-label="Kurangkan gaji ${siapa(k).nama}">−</button><output>RM${n}</output><button data-gj="${k}" data-d="1" ${n >= GAJI_MAKS ? 'disabled' : ''} aria-label="Naikkan gaji ${siapa(k).nama}">+</button></div></div>`; };
+const barisGaji = k => { const n = gajiK(k); return `<div class="gj"><span>Gaji sehari<small>${n > GAJI_ASAL ? 'Lebih laju, jarang ponteng' : n >= 45 ? 'Semangat kerja tinggi' : n >= 35 ? 'Semangat sederhana' : 'Rendah, mudah ponteng'}</small></span><div class="lk"><button data-gj="${k}" data-d="-1" ${n <= GAJI_MIN ? 'disabled' : ''} aria-label="Kurangkan gaji ${siapa(k).nama}">−</button><output>RM${n}</output><button data-gj="${k}" data-d="1" ${n >= GAJI_MAKS ? 'disabled' : ''} aria-label="Naikkan gaji ${siapa(k).nama}">+</button></div></div>`; };
 { const g = document.createElement('style'); g.textContent = '.beli .gj{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:2px solid var(--garis);padding-top:8px;font:800 15px/1.25 Nunito,sans-serif}.beli .gj small{display:block}.beli .gj .lk,.beli .gj .lk button{flex:none}.beli .gj .lk output{min-width:58px}.pr{display:inline-block;padding:2px 7px;border-radius:6px;background:#efe4cf;color:#17171c;font-weight:900}.pr.r{background:#cfeedd;color:#0b5236}.pr.m{background:#fbd9d3;color:#8a1a12}'; document.head.append(g); }
 function lukisUrus() {
   const y = $('urus').scrollTop, t = tapakAktif(), stokAda = adaStok(), bol = S.wang >= t.sewa, sk = tersekat(), sebab = stokAda ? 'Tak cukup sewa' : mampuStok(t.sewa) ? 'Beli stok dulu' : 'Pilih tapak lebih murah';
@@ -703,7 +705,7 @@ function masakOleh(k, dt, lb) {
   const w = N.w[k], satu = stesen.length === 1, sibuk = () => siapa(k).g.userData.sibuk = .7; w.diT -= dt;
   const tambah = id => { diam = true; if (N.buka[id] && G.tambahStok(id)) sibuk(); diam = false; };
   if (w.masak) { /* nasi dan kuih: masak satu pesanan penuh sendiri, tanpa mengusik kotak pemain */
-    w.masak.t -= dt; if (R() < dt * 2) sibuk(); if (w.masak.t > 0) return; const m = w.masak, id = m.id; w.masak = null; w.wd = 1.5 * lb; tabKotor = true;
+    w.masak.t -= dt * lajuG(k); if (R() < dt * 2) sibuk(); if (w.masak.t > 0) return; const m = w.masak, id = m.id; w.masak = null; w.wd = 1.5 * lb; tabKotor = true;
     if (R() < peluangSilap(k) * .6) return silapKerja(k, id === 'nasi' ? 'silap lauk, kena buat balik' : 'silap kuih, kena buat balik');
     diam = true; const ok = belumSiap(id).some(t => t.v === m.v) && G.siapkan(id, m.v, new T.Vector3(st(id).x + .5, 1.15, ZG - .2), m.unit); diam = false; if (ok) G.buat(id); else S.stok[id] += m.unit; return;
   }
