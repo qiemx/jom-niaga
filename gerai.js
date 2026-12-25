@@ -1,5 +1,5 @@
 'use strict';
-/* gerai.js: enam jenis jualan. Setiap satu ada cara masak sendiri.
+/* gerai.js: lapan jenis jualan. Setiap satu ada cara masak sendiri.
    G ialah jambatan ke game.js (stok, bunyi, asap, hasil siap). */
 const GERAI = (() => {
   const A = ASET, T = THREE, PI = Math.PI, C = A.C;
@@ -12,6 +12,8 @@ const GERAI = (() => {
     kuih: { nama: 'Kuih-muih', pendek: 'Kuih', harga: .6, julat: [.4, 1], kos: .2, modal: 150, unit: 'biji', warna: '#e85a94', ket: 'Kira dan isi kotak', ikon: 'x', basi: 1, habis: 'Kuih habis', buat: 'Buat kuih lagi' },
     air: { nama: 'Air balang', pendek: 'Air', harga: 3, julat: [2, 5], tambah: { mangga: 1 }, kos: .7, modal: 130, unit: 'cawan', warna: '#f2b21d', ket: 'Tuang sampai garis merah', v: { bandung: 'sirap bandung', tebu: 'air tebu', cincau: 'air cincau', mangga: 'jus mangga' }, ikon: 'bandung', habis: 'Air habis', buat: 'Bancuh air lagi' },
     satay: { nama: 'Satay', pendek: 'Satay', harga: 6, julat: [5, 7.5], tambah: { daging: 1.5 }, kos: 2.6, modal: 340, unit: 'set 5 cucuk', warna: '#7a3fa8', ket: 'Bakar, balik, kipas', v: { ayam: 'satay ayam', daging: 'satay daging' }, ikon: 'ayam', habis: 'Satay mentah habis', buat: 'Cucuk satay lagi' },
+    gunting: { nama: 'Ayam gunting', pendek: 'Ayam', harga: 5, julat: [3, 7], tambah: { gunting: 5 }, kos: 2.6, modal: 320, unit: 'hidang', warna: '#e2701a', ket: 'Goreng, gunting, serah', v: { gunting: 'ayam gunting', lidi: 'ayam lidi' }, ikon: 'gunting', habis: 'Ayam mentah habis', buat: 'Salut ayam lagi' },
+    ckt: { nama: 'Char kuey teow', pendek: 'Kuey teow', harga: 7.5, julat: [6, 10], tambah: { kerang: 1, udang: 1.5 }, kos: 2.9, modal: 360, unit: 'bungkus', warna: '#0f7c80', ket: 'Campak bahan, goreng berapi', v: { biasa: 'char kuey teow biasa', udang: 'char kuey teow udang', kerang: 'char kuey teow kerang' }, ikon: 'udang', habis: 'Kuey teow habis', buat: 'Ambil kuey teow lagi' },
   };
   const NK = { karipap: 'karipap', serimuka: 'seri muka', onde: 'onde-onde', lapis: 'kuih lapis', ketayap: 'ketayap', donat: 'donat' };
   const NL = { ayam: 'ayam', ikan: 'ikan', telur: 'telur', sayur: 'sayur', sambal: 'sambal', gepuk: 'ayam gepuk' };
@@ -217,6 +219,103 @@ const GERAI = (() => {
       };
       const hangus = k => { k.st = 5; k.m.userData.daging.material.color.copy(C('#1c100b')); G.hangus(); };
       s.petua = p => { const r = K.find(k => k.st === 4), b = K.find(k => k.st === 2), x = K.find(k => k.st === 5); if (r) return ['Masak! Tekan satay untuk angkat', 's' + r.i]; if (b) return ['Tekan satay untuk balikkan', 's' + b.i]; if (x) return ['Hangus! Tekan untuk buang', 's' + x.i]; if (p && s.wip() < p.lagi) return [`Bakar satay ${p.v}`, p.v]; return s.wip() ? ['Tekan kipas supaya bara marak', 'kipas'] : ['Tekan satay mentah untuk bakar', null]; };
+      return s;
+    },
+
+    /* ---- AYAM GUNTING ---- ayam gunting: goreng, gunting tiga kali, serah. Ayam lidi: goreng, serah */
+    gunting(G) {
+      const s = asas('gunting', G); s.alat = 'penyepit'; const RN = A.RONA.gunting, POTONG = 3;
+      const pg = s.letak(A.penggoreng(1, .32), 0, 0, -.21); for (const x of [-.333, 0, .333]) s.letak(A.apiBiru(.07, 12), x, -.004, -.21);
+      const K = [-.333, 0, .333].map((x, i) => { const f = A.ayamKeping(), l = A.ayamLidi(5); for (const m of [f, l]) { s.letak(m, x, .09, m === l ? -.235 : -.21); m.visible = false; } s.hit('g' + i, x, .05, -.21, .32, .12, .34); return { i, x, st: 0, t: 0, f, l, c: s.cincin(x, .27, -.24) }; });
+      /* ayam mentah bersalut tepung, menunggu giliran */
+      s.letak(A.dulang(.2, .23, .025).mesh(A.M.besi), -.262, 0, .17); const mt = new A.Kit(); for (let i = 0; i < 3; i++) A.jalurAyam(mt, A.BAHAGI[0], A.BAHAGI[4], (i - 1) * .006, .01 + i * .022, -.045 + (i % 2) * .085, .1 - i * .13, 34); const mm = s.letak(mt.mesh(A.bahanMasak(RN[0])), -.262, 0, .17); mm.scale.setScalar(.8); s.hit('gunting', -.262, 0, .18, .205, .11, .27);
+      s.letak(A.dulang(.18, .23, .025).mesh(A.M.besi), -.055, 0, .17); const ld = [0, 1].map(i => { const m = A.ayamLidi(5, .03); s.letak(m, -.055, .01 + i * .022, .16, i * .07 - .03); m.scale.setScalar(.92); return m; }); s.hit('lidi', -.055, 0, .18, .195, .11, .27);
+      for (const [n, x, w] of [['Gunting', -.262, '#8a3f0c'], ['Lidi', -.055, '#17835a']]) { const p = s.letak(A.papan(n, .17, .062, w, '#ffffff', { dua: 1 }), x, .034, .34); p.rotation.x = -.62; }
+      /* papan pemotong dan gunting */
+      s.letak(A.papanPotong(.31, .24), .215, 0, .18); const P = { ada: 0, n: 0, t: 0, ay: s.letak(A.ayamKeping(), .212, .026, .165) }, gt = s.letak(A.guntingBesar(), .2, .03, .3); P.ay.visible = false; s.hit('papan', .22, 0, .19, .32, .12, .3); const cp = s.cincin(.212, .2, .12); let ketip = 0;
+      const h = new A.Kit(); h.add(A.sil(.024, .024, .085, 16), ['#c8200f', '#e8451c'], .455, .042, -.435).add(A.sil(.0245, .02, .02, 16), '#ffd21f', .455, .095, -.435).add(A.sil(.022, .022, .08, 16), '#fff6e4', .4, .04, -.44).add(A.sil(.0225, .018, .018, 16), '#1d1512', .4, .089, -.44); for (let i = 0; i < 4; i++) h.add(A.sil(.05, .038, .05, 4), i % 2 ? '#e8451c' : '#fff6e4', .3, .026 + i * .014, -.435, { r: [0, PI / 4, 0] }); s.letak(h.mesh(A.M.kilat), 0, 0, 0);
+      const papar = k => { k.f.visible = k.st > 0 && k.v === 'gunting'; k.l.visible = k.st > 0 && k.v === 'lidi'; }, belah = () => P.ay.userData.jalur.forEach((j, i) => { const n = P.n, q = [0, n > 1 ? .024 : 0, (n > 1 ? .024 : 0) + (n > 0 ? .026 : 0), (n > 1 ? .024 : 0) + (n > 0 ? .026 : 0) + (n > 2 ? .024 : 0)][i]; j.position.x = q - (n > 0 ? .026 : 0); j.rotation.y = n > 0 ? [.12, -.05, .06, -.13][i] : 0; });
+      s.wip = () => K.filter(k => k.st > 0 && k.st < 3).length + P.ada; s.desis = () => Math.min(1, K.filter(k => k.st).length * .4);
+      s.tap = n => {
+        if (n === 'gunting' || n === 'lidi') { const k = K.find(k => !k.st); if (!k) return G.kata('Kuali penuh, angkat yang dah masak dulu'); if (!G.guna('gunting', 1)) return; k.v = n; k.st = 1; k.t = 0; papar(k); s.alat = 'penyepit'; G.bunyi.desis(); G.asap(s.dunia(k.x, .16, -.21), 5); return k; }
+        if (n === 'papan') {
+          if (!P.ada) return G.kata(K.some(k => k.st && k.v === 'gunting') ? 'Tunggu ayam masak, baru gunting' : 'Goreng ayam gunting dulu'); if (ketip > .12) return true;
+          if (P.n < POTONG) { P.n++; ketip = .3; P.t = 0; s.alat = 'tiada'; belah(); G.bunyi.gunting(); if (P.n < POTONG) return true; P.t = 0; P.siap = .28; return true; }
+          return true;
+        }
+        const k = K[+n[1]]; if (!k.st) return G.kata('Tekan ayam mentah untuk goreng'); if (k.st === 1) return G.kata('Pucat lagi, tunggu garing keemasan'); if (k.st === 3) { k.st = 0; papar(k); G.bunyi.buang(); return k; }
+        if (k.v === 'lidi') { if (!G.siapkan('gunting', 'lidi', s.dunia(k.x, .15, -.21))) return; G.buat('gunting'); } else { if (P.ada) return G.kata('Gunting ayam atas papan dulu'); P.ada = 1; P.n = 0; P.t = 0; P.siap = 0; belah(); P.ay.visible = true; P.ay.userData.m.color.copy(k.f.userData.m.color); G.bunyi.tabur(); }
+        s.alat = k.v === 'lidi' ? 'penyepit' : 'tiada'; k.st = 0; papar(k); return k;
+      };
+      s.update = dt => {
+        pg.userData.minyak.position.y = .088 + (s.desis() ? Math.sin(G.masa * 21) * .0012 : 0); mm.visible = G.adaStok('gunting'); ld.forEach(m => m.visible = G.adaStok('gunting'));
+        K.forEach(k => {
+          if (!k.st) return k.c.userData.set(null); const o = k.v === 'lidi' ? k.l : k.f, m = o.userData.m.color, lama = k.v === 'lidi' ? 4.6 : 6; k.t += dt * (k.st === 1 ? G.laju() : 1); o.position.y = .086 + Math.sin(G.masa * 15 + k.i * 2) * .003; o.rotation.y = Math.sin(G.masa * 2.2 + k.i) * .04; if (Math.random() < dt * 3) G.asap(s.dunia(k.x, .16, -.21), 1);
+          if (k.st === 1) { k.c.userData.set(k.t / lama, W.putih); m.copy(C(RN[0])).lerp(C(RN[1]), k.t / lama); if (k.t > lama) { k.st = 2; k.t = 0; G.bunyi.ting(); } }
+          else if (k.st === 2) { tahan(k.c, k.t, 10); m.copy(C(RN[1])).lerp(C(RN[2]), Math.max(0, k.t - 4) / 8); if (G.pembantu() && k.t > 3 && (k.v === 'lidi' || !P.ada)) s.tap('g' + k.i); else if (k.t > 10) { k.st = 3; m.copy(C('#1f120b')); G.hangus(); } }
+          else { k.c.userData.set(null); if (Math.random() < dt * 5) G.asap(s.dunia(k.x, .16, -.21), 1, '#4a4542'); }
+        });
+        ketip = Math.max(0, ketip - dt); const kt = Math.sin(Math.min(1, (.3 - ketip) / .3) * PI);
+        if (ketip > 0) { gt.position.set([.212, .152, .272][P.n - 1], .075 - kt * .02, .3 - kt * .04); gt.rotation.set(-PI / 2 + .3, 0, 0); gt.userData.buka(.42 - kt * .38); } else if (P.ada && !P.siap) { gt.position.set(.24, .1, .33); gt.rotation.set(-PI / 2 + .45, 0, .12); gt.userData.buka(.36); } else { gt.position.set(.215, .034, .22); gt.rotation.set(-PI / 2, 0, 1.15); gt.userData.buka(.12); }
+        cp.userData.set(P.ada ? P.n / POTONG : null, W.kuning); if (!P.ada) return; P.t += dt;
+        if (P.siap) { P.siap -= dt; if (P.siap <= 0) { if (G.siapkan('gunting', 'gunting', s.dunia(.212, .12, .17))) { P.ada = 0; P.siap = 0; P.ay.visible = false; s.alat = 'penyepit'; G.buat('gunting'); } else P.siap = .8; } }
+        else if (G.pembantu() && P.t > .9) s.tap('papan');
+      };
+      s.petua = p => {
+        if (P.ada && !P.siap) return [`Tekan papan untuk gunting ayam, ${POTONG - P.n} kali lagi`, 'papan'];
+        const b = K.find(k => k.st === 3), r = K.find(k => k.st === 2 && (k.v === 'lidi' || !P.ada)); if (r) return [r.v === 'lidi' ? 'Garing! Tekan ayam lidi untuk angkat' : 'Garing! Angkat ke papan pemotong', 'g' + r.i]; if (b) return ['Hangus! Tekan untuk buang', 'g' + b.i];
+        const w = p ? K.filter(k => (k.st === 1 || k.st === 2) && k.v === p.v).length + (p.v === 'gunting' ? P.ada : 0) : 0; if (p && w < p.lagi && K.some(k => !k.st)) return [`Goreng ${p.v === 'lidi' ? 'ayam lidi' : 'ayam gunting'}`, p.v]; return [s.wip() ? 'Tunggu ayam garing…' : 'Goreng awal sikit, nanti tak kelam-kabut', null];
+      };
+      return s;
+    },
+
+    /* ---- CHAR KUEY TEOW ---- campak kuey teow, telur, dan udang atau kerang ikut pesanan; goreng berapi empat kali; bungkus */
+    ckt(G) {
+      const s = asas('ckt', G); s.alat = 'sudip'; const RN = A.RONA.ckt, BALIK = 4;
+      s.letak(A.dapur(1.02, .4, 2), 0, 0, -.2);
+      const K = [-.262, .262].map((x, i) => {
+        s.letak(A.apiBiru(.09, 18), x, .064, -.2); const g = s.letak(new T.Group(), x, .082, -.2), kw = A.kuali(.205); kw.userData.minyak.visible = false; const isi = new T.Group(); isi.position.y = .03; isi.scale.setScalar(1.14); g.add(kw, isi);
+        const mee = A.kueyTeow(46, .125, .05).mesh(A.bahanMasak(RN[0])); mee.position.y = .012; const lp = n => { const k = new A.Kit(); A.CKT[n](k, n === 'telur' ? .1 : .082, n === 'telur' ? .06 : .074, n === 'telur' ? 11 : n === 'udang' ? 7 : 11, n === 'telur' ? undefined : 1.3); const m = k.mesh(A.M.kilat); m.visible = false; return m; }, top = { telur: lp('telur'), udang: lp('udang'), kerang: lp('kerang') }; isi.add(mee, top.telur, top.udang, top.kerang); isi.visible = false;
+        const api = s.letak(A.apiMarak(.19), x, .07, -.2); s.hit('w' + i, x, .06, -.2, .46, .18, .4); return { i, x, st: 0, t: 0, n: 0, isi, mee, top, api, g, ap: 0, c: s.cincin(x, .36, -.24) };
+      });
+      /* bahan di depan */
+      const X = { mee: -.285, telur: -.095, udang: .095, kerang: .285 }; s.letak(A.dulang(.18, .2, .035).mesh(A.M.besi), X.mee, 0, .2); const mt = s.letak(A.kueyTeow(44, .115, .055).mesh(A.bahanMasak(RN[0])), X.mee, .008, .195); mt.scale.set(.78, .95, .84);
+      for (const [n, w] of [['telur', '#ffd21f'], ['udang', '#1c6fd0'], ['kerang', '#d8322b']]) s.letak(A.mangkuk(.091, .058, w), X[n], 0, .19);
+      const b = new A.Kit(); for (let i = 0; i < 5; i++) b.add(A.bola(.03, 16, 12), ['#b9743f', '#e8b483'], X.telur - .032 + (i % 3) * .032, .052 + (i > 2 ? .02 : 0), .168 + Math.floor(i / 3) * .026, { s: [.8, 1, .8], r: [.5, i, .3] }); for (let i = 0; i < 26; i++) { const x = X.telur + (A.rnd() - .5) * .1, z = .228 + (A.rnd() - .5) * .05; i % 2 ? b.add(A.sil(.0028, .0032, .045, 6), '#fffdf2', x, .062 + A.rnd() * .016, z, { r: [PI / 2, 0, A.rnd() * 6] }) : b.add(A.kotak(.007, .0022, .046), '#3f8f2e', x, .064 + A.rnd() * .014, z, { r: [0, A.rnd() * 6, 0] }); }
+      const ub = new A.Kit(); A.CKT.udang(ub, .05, .05, 8, 1.25); A.CKT.udang(ub, .024, .066, 3, 1.25); s.letak(ub.mesh(A.M.kilat), X.udang, 0, .19); for (let i = 0; i < 13; i++) { const a = i * 2.4, d = Math.sqrt(i / 13) * .06; A.kulitKerang(b, X.kerang + Math.cos(a) * d, .044 + (i < 5 ? .016 : 0), .19 + Math.sin(a) * d, .82, a); } s.letak(b.mesh(A.M.kilat), 0, 0, 0);
+      for (const [n, t, w] of [['mee', 'Kuey teow', '#1d1512'], ['telur', 'Telur', '#b97a00'], ['udang', 'Udang', '#1c5fb8'], ['kerang', 'Kerang', '#a8231a']]) { const p = s.letak(A.papan(t, .165, .058, w, '#ffffff', { dua: 1 }), X[n], .034, .335); p.rotation.x = -.62; s.hit(n, X[n], 0, .2, .185, .11, .27); }
+      for (const [w, x] of [['#2a120a', -.035], ['#c8200f', .03]]) s.letak(A.botol(w), x, .06, -.36);
+      const papar = k => { k.isi.visible = k.st > 0; for (const n in k.top) k.top[n].visible = !!k[n]; }, kosong = k => { k.st = k.n = k.t = k.ap = 0; k.telur = k.udang = k.kerang = 0; k.isi.position.y = .03; k.isi.rotation.set(0, 0, 0); k.g.rotation.x = 0; papar(k); };
+      const jenis = k => k.udang ? 'udang' : k.kerang ? 'kerang' : 'biasa', hidup = k => k.st > 0 && k.st < 3; K.forEach(kosong);
+      s.wip = () => K.filter(k => k.st > 0 && k.st < 4).length; s.desis = () => Math.min(1, s.wip() * .5); s.suara = () => ({ goreng: s.desis(), bara: K.some(k => k.ap > 0) ? 1 : 0 });
+      s.tap = n => {
+        if (n === 'mee') { const k = K.find(k => !k.st); if (!k) return G.kata('Dua-dua kuali tengah dipakai'); if (!G.guna('ckt', 1)) return; kosong(k); k.st = 1; k.mee.material.color.copy(C(RN[0])); k.lompat = .3; papar(k); G.bunyi.desis(); G.asap(s.dunia(k.x, .24, -.2), 4); return k; }
+        if (n[0] !== 'w') {
+          const k = K.filter(k => hidup(k) && !k[n] && (n === 'telur' || !(k.udang || k.kerang))).sort((a, b) => (b.telur || 0) - (a.telur || 0) || b.t - a.t)[0]; if (!k) return G.kata(K.some(hidup) ? 'Dah ada dalam kuali tu' : 'Campak kuey teow dulu');
+          k[n] = 1; k.t = 0; k.lompat = .3; papar(k); G.bunyi.tabur(); G.bunyi.desis(); G.asap(s.dunia(k.x, .24, -.2), 3); return k;
+        }
+        const k = K[+n[1]]; if (!k.st) return G.kata('Campak kuey teow dulu'); if (k.st === 4) { kosong(k); G.bunyi.buang(); return k; }
+        if (k.st === 3) { if (!G.siapkan('ckt', jenis(k), s.dunia(k.x, .25, -.2))) return; kosong(k); G.buat('ckt'); return k; }
+        if (!k.telur) return G.kata('Pecahkan telur dulu'); if (k.ap > .45) return true;
+        k.st = 2; k.n++; k.t = 0; k.ap = .85; k.lompat = .5; G.bunyi.kipas(); G.bunyi.desis(); G.asap(s.dunia(k.x, .3, -.2), 5, '#ffb067'); if (k.n >= BALIK) { k.st = 3; G.bunyi.ting(); } return k;
+      };
+      s.update = dt => {
+        mt.visible = G.adaStok('ckt');
+        K.forEach(k => {
+          k.ap = Math.max(0, k.ap - dt); k.lompat = Math.max(0, (k.lompat || 0) - dt); const u = k.api.userData; k.api.visible = k.ap > 0; if (k.ap > 0) { const p = Math.min(1, k.ap / .3) * Math.min(1, (.85 - k.ap) / .07 + .25), f = 1 + Math.sin(G.masa * 41 + k.i) * .16 + Math.sin(G.masa * 67) * .1; k.api.scale.set(.92 + p * .12, Math.max(.02, p * f), .92 + p * .12); k.api.rotation.y = Math.sin(G.masa * 23) * .3; u.m.material.opacity = .72 * p; u.c.material.opacity = .75 * p; }
+          if (!k.st) return k.c.userData.set(null); k.t += dt; const m = k.mee.material.color, j = k.lompat > 0 ? Math.sin(Math.min(1, k.lompat / .5) * PI) : 0; k.isi.position.y = .03 + j * (k.st > 1 ? .12 : .05); k.isi.rotation.set(-j * .7, k.isi.rotation.y + dt * (j ? 9 : 0), 0); k.g.rotation.x = k.st > 1 ? -j * .2 : 0; if (Math.random() < dt * 2.5) G.asap(s.dunia(k.x, .24, -.2), 1);
+          if (k.st < 4) { k.w = (k.w || 0) + (Math.min(1, k.n / BALIK) - (k.w || 0)) * Math.min(1, dt * 5); if (k.st === 1 && !k.n) k.w = 0; m.copy(C(RN[0])).lerp(C(RN[1]), .1 * (k.telur || 0) + k.w * .9); }
+          if (k.st === 1 || k.st === 2) { if (k.n) k.c.userData.set(k.n / BALIK, W.kuning); else k.c.userData.set(k.telur ? 1 - k.t / 16 : null, k.t < 9 ? W.kuning : W.merah); if (G.pembantu() && k.n && k.t > .8) s.tap('w' + k.i); else if (k.t > 16) hangus(k); }
+          else if (k.st === 3) { tahan(k.c, k.t, 10); if (G.pembantu() && k.t > 1.6) s.tap('w' + k.i); else if (k.t > 10) hangus(k); } else { k.c.userData.set(null); if (Math.random() < dt * 5) G.asap(s.dunia(k.x, .24, -.2), 1, '#4a4542'); }
+        });
+      };
+      const hangus = k => { k.st = 4; k.mee.material.color.copy(C(RN[2])); for (const n in k.top) k.top[n].visible = false; G.hangus(); };
+      s.petua = p => {
+        const r = K.find(k => k.st === 3), b = K.find(k => k.st === 4); if (r) return ['Siap! Tekan kuali untuk bungkus', 'w' + r.i];
+        /* habiskan kuali yang paling dekat siap dulu */ const k = K.filter(k => hidup(k) && !(G.pembantu() && k.n && k.t < 2)).sort((a, c) => c.n - a.n || (c.telur || 0) - (a.telur || 0) || c.t - a.t)[0];
+        if (k) { if (!k.telur) return ['Pecahkan telur', 'telur']; if (!k.n && p && p.v !== 'biasa' && jenis(k) === 'biasa') return [`Campak ${p.v}`, p.v]; return [k.n ? `Goreng berapi! ${BALIK - k.n} kali lagi` : 'Tekan kuali untuk goreng berapi', 'w' + k.i]; }
+        if (b) return ['Hangus! Tekan untuk buang', 'w' + b.i]; return p && s.wip() < p.lagi ? ['Campak kuey teow dalam kuali', 'mee'] : ['Tekan kuey teow bila ada pesanan', null];
+      };
       return s;
     },
   };

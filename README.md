@@ -4,7 +4,7 @@ Game 3D berniaga di pasar malam Malaysia, dari pandangan peniaga di belakang ger
 
 **Main di sini: https://qiemx.github.io/jom-niaga/**
 
-- Enam jualan: apam balik, keropok lekor, nasi berlauk, kuih-muih, air balang dan satay
+- Lapan jualan: apam balik, keropok lekor, nasi berlauk, kuih-muih, air balang, satay, ayam gunting dan char kuey teow
 - Masak, serah pesanan, kira baki, tetapkan harga, upah pekerja dan naik taraf gerai
 - Rekod dan simpanan berasingan bagi setiap jualan
 - Boleh dimainkan tanpa internet selepas dibuka sekali

@@ -116,6 +116,8 @@ const ASET = (() => {
     roti(x, l) { x.save(); x.rotate(-.3); l.k(0, .24, 1.5, .34, .16, '#d98f3c', '#8a4a14'); l.p([[-.74, .1], [-.5, .26, -.32, .1], [-.1, .28, .1, .1], [.34, .28, .52, .1], [.66, .22, .76, .1], [.7, -.06], [-.7, -.06]], '#4fae3c'); l.k(0, .02, 1.4, .14, .06, '#8a3d1a'); l.k(0, -.2, 1.5, .42, .2, '#efab52', '#8a4a14'); l.g([[-.54, -.14], [-.36, -.3], [-.18, -.14], [0, -.3], [.18, -.14], [.36, -.3], [.54, -.14]], '#d8241c', .075); x.restore(); },
     kasut(x, l) { l.p([[-.78, -.34], [-.6, -.22, -.4, -.4], [-.24, -.44], [.02, -.06, .4, .04], [.82, .1, .8, .38], [-.78, .38]], '#e5322d', '#7c1210'); l.p([[-.8, .34], [.82, .34], [.8, .56, .62, .56], [-.64, .56], [-.82, .54, -.8, .34]], '#fff', '#33333c', .06); for (const a of [0, .15, .3]) l.g([[-.16 + a, -.2 + a * .62], [-.3 + a, -.04 + a * .62]], '#fff', .07); l.g([[-.66, .16], [-.3, .26, .1, .16]], '#fff', .09); },
   };
+  LOGO.gunting = LOGO.goreng;
+  LOGO.ckt = (x, l) => { l.p([[-.82, -.02], [-.62, .66, 0, .7], [.62, .66, .82, -.02]], '#33302f', '#15100e'); for (const [a, b, r] of [[-.36, .04, .2], [.02, .1, .24], [.38, .03, .2], [-.16, -.08, .2], [.2, -.1, .2]]) { l.o(a, b, r, r * .62, '#b8692a', '#7a3c10', a, .05); l.o(a, b, r * .5, r * .26, '#dc9448'); } l.g([[-.34, -.2], [-.46, -.44, -.28, -.7]], '#ff7a1c', .12); l.g([[0, -.26], [-.14, -.54, .08, -.86]], '#ffb31c', .13); l.g([[.32, -.2], [.22, -.44, .4, -.7]], '#ff7a1c', .12); l.o(-.1, .02, .12, .1, '#ff8a5a', '#c8481c', 0, .05); l.g([[.1, .16], [.34, .22]], '#3f9a34', .08); };
   /* sepanduk bercetak: jalur warna, tajuk bergaris luar, baris kecil dan lukisan makanan ringkas */
   function sepanduk(tajuk, kecil, w, h, a, b, fg = '#ffffff', hias = '#ffd21f', bungkus = false, logo = ['apam']) {
     const ph = 256, pw = Math.min(2048, Math.round(ph * w / h));
@@ -259,6 +261,66 @@ const ASET = (() => {
   }
   const RONA = { satay: { ayam: ['#f3c27c', '#c9731c'], daging: ['#b4524a', '#6e2f14'] } };
 
+  /* ---------- AYAM GUNTING DAN AYAM LIDI ----------
+     Warna putih/kelabu supaya bahan boleh berubah dari pucat ke keemasan semasa digoreng */
+  RONA.gunting = ['#f3dfc0', '#d98a2b', '#6e3a12'];
+  const tepiF = x => (.062 + .011 * Math.sin(x * 47 + 1) + .007 * Math.sin(x * 101)) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(x) / .118, 3.2)));
+  /* satu jalur ayam dari x = a hingga b: dagingnya leper, bersalut tepung bergerutu */
+  function jalurAyam(k, a, b, x = 0, y = 0, z = 0, r = 0, n = 16) {
+    const s = new T.Shape(), m = 7; for (let i = 0; i <= m; i++) { const q = a + (b - a) * i / m; s[i ? 'lineTo' : 'moveTo'](q, tepiF(q)); } for (let i = m; i >= 0; i--) { const q = a + (b - a) * i / m; s.lineTo(q, -tepiF(q + .013)); } s.closePath();
+    const c = Math.cos(r), t = Math.sin(r), at = (px, pz) => [x + px * c + pz * t, z - px * t + pz * c]; k.add(tekan(s, .012, .005), ['#e2e2e2', '#ffffff'], x, y + .005, z, { r: [-PI / 2, 0, r], j: .16 });
+    for (let i = 0; i < n; i++) { const q = a + (b - a) * rnd(), w = (rnd() * 2 - 1) * tepiF(q) * .96, [px, pz] = at(q, w); k.add(new T.IcosahedronGeometry(.0065 + rnd() * .006, 0), i % 3 ? '#ffffff' : '#cfcfcf', px, y + .019 + rnd() * .004, pz, { r: [rnd() * 3, rnd() * 3, 0], s: [1.2, .7, 1], j: .15 }); } return k;
+  }
+  const BAHAGI = [-.114, -.055, 0, .055, .114];
+  /* sekeping penuh, empat jalur berasingan supaya terbelah bila digunting */
+  function ayamKeping() { const g = new T.Group(), m = std({ color: C(RONA.gunting[0]), roughness: .6 }); g.userData = { m, jalur: [] }; for (let i = 0; i < 4; i++) { const j = jalurAyam(new Kit(), BAHAGI[i], BAHAGI[i + 1]).mesh(m); g.userData.jalur.push(j); g.add(j); } return g; }
+  /* ayam lidi: jalur isi beralun pada cucuk buluh, hujung lidi menghala ke pemain */
+  function ayamLidi(n = 5, lebar = .034) {
+    const kd = new Kit(), kl = new Kit(); for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * lebar; kl.add(sil(.0028, .0028, .25, 6), '#e6c48a', x, .014, .05, { r: [PI / 2, 0, 0] });
+      for (let j = 0; j < 8; j++) kd.add(kotakBulat(.027 + rnd() * .004, .0105, .024, .004), ['#d2d2d2', '#ffffff'], x + (rnd() - .5) * .005, .016 + (j % 2) * .002, -.092 + j * .0165, { r: [j % 2 ? .62 : -.5, (rnd() - .5) * .35, (rnd() - .5) * .2], j: .14 }); for (let j = 0; j < 12; j++) kd.add(new T.IcosahedronGeometry(.0042, 0), j % 3 ? '#ffffff' : '#cfcfcf', x + (rnd() - .5) * .026, .025 + rnd() * .004, -.095 + rnd() * .12, { r: [rnd() * 3, rnd() * 3, 0], j: .2 }); }
+    const m = std({ color: C(RONA.gunting[0]), roughness: .6 }), g = kump(kl.mesh(), kd.mesh(m)); g.userData = { m }; return g;
+  }
+  const guntingBesar = () => { const g = new T.Group(), b = []; for (const s of [-1, 1]) { const k = new Kit(), q = new T.Shape(); q.moveTo(-.006, 0); q.lineTo(.007, 0); q.lineTo(.001, .1); q.lineTo(-.002, .1); q.closePath(); k.add(tekan(q, .003, .001), '#dfe5ea', 0, 0, 0).add(kotak(.011, .05, .005), '#dfe5ea', 0, -.022, .001).add(donat(.02, .0065, 8, 18), '#e5322d', s * .008, -.064, .001, { s: [.9, 1.25, 1] }); const m = k.mesh(M.kilat); m.position.z = s * .003; b.push(m); g.add(m); } g.add(new Kit().add(sil(.006, .006, .012, 12), '#8a9098', 0, 0, 0, { r: [PI / 2, 0, 0] }).mesh(M.besi)); g.userData.b = b; g.userData.buka = a => { b[0].rotation.z = a; b[1].rotation.z = -a; }; g.userData.buka(.22); return g; };
+  const papanPotong = (w = .36, d = .24) => { const k = new Kit(); k.add(kotakBulat(w, .022, d, .006), ['#a86d35', '#d9a462'], 0, .011, 0, { j: .05 }); for (let i = -2; i <= 2; i++) k.add(kotak(w * .94, .0008, .002), '#b67c40', 0, .0226, i * d * .17); k.add(sil(.012, .012, .024, 14), '#5a3617', w * .42, .0112, -d * .36); return k.mesh(); };
+  /* kuali petak bertiga ruang, macam penggoreng gerai ayam gunting */
+  function penggoreng(w = .98, d = .34, n = 3) {
+    const g = new T.Group(), k = new Kit(), h = .1; k.add(kotak(w, .012, d), '#b9c0c7', 0, .02, 0); for (const s of [-1, 1]) { k.add(kotak(w, h, .012), ['#9aa2aa', '#dfe4e8'], 0, .02 + h / 2, s * d / 2).add(kotak(.012, h, d), ['#9aa2aa', '#dfe4e8'], s * w / 2, .02 + h / 2, 0).add(kotak(w + .03, .008, .024), '#f1f4f6', 0, .02 + h, s * d / 2).add(kotak(.024, .008, d + .03), '#f1f4f6', s * w / 2, .02 + h, 0); }
+    for (let i = 1; i < n; i++) k.add(kotak(.012, h, d), '#cfd5da', -w / 2 + i * w / n, .02 + h / 2, 0); for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * w / n; k.add(sil(.015, .015, .012, 14), '#e5322d', x, .055, d / 2 + .01, { r: [PI / 2, 0, 0] }); } g.add(k.mesh(M.besi));
+    const m = new T.Mesh(new T.PlaneGeometry(w - .014, d - .014), new T.MeshStandardMaterial({ color: C('#d9961f'), roughness: .08, transparent: true, opacity: .86, envMapIntensity: 1.2 })); m.rotation.x = -PI / 2; m.position.y = .088; g.add(m); g.userData.minyak = m; return g;
+  }
+  const serbukCili = (k, n, w, y, d) => { for (let i = 0; i < n; i++) k.add(kotak(.0045, .0022, .0045), i % 3 ? '#c8200f' : '#ff7a2a', (rnd() - .5) * w, y + rnd() * .004, (rnd() - .5) * d, { r: [rnd(), rnd() * 3, 0] }); return k; };
+  function ayamGuntingSiap() {
+    const k = new Kit(), a = new Kit(); k.add(sil(.086, .062, .075, 4), '#fff6e4', 0, .038, 0, { r: [0, PI / 4, 0] }).add(sil(.0835, .073, .03, 4), '#e8451c', 0, .046, 0, { r: [0, PI / 4, 0], s: 1.012 }).add(sil(.0028, .0028, .17, 6), '#e6c48a', .03, .12, .012, { r: [.25, 0, -.35] });
+    for (let i = 0; i < 9; i++) { const x = (i % 3 - 1) * .034, z = (Math.floor(i / 3) - 1) * .032, h = .062 + rnd() * .03; a.add(kotakBulat(.031, h, .02, .006), ['#c9c9c9', '#ffffff'], x, .06 + h * .42, z, { r: [(rnd() - .5) * .7, rnd() * 3, (rnd() - .5) * .7], j: .2 }); for (let q = 0; q < 3; q++) a.add(new T.IcosahedronGeometry(.0065, 0), '#ffffff', x + (rnd() - .5) * .025, .075 + rnd() * h * .7, z + (rnd() - .5) * .026, { j: .2 }); }
+    serbukCili(k, 26, .1, .118, .09); return kump(k.mesh(), a.mesh(bahanMasak(RONA.gunting[1])));
+  }
+  function ayamLidiSiap() { const l = ayamLidi(5), k = new Kit(); l.userData.m.color.copy(C(RONA.gunting[1])); k.add(kotak(.22, .004, .2), ['#c99a5b', '#e0b878'], 0, .002, -.02).add(kotak(.23, .02, .006), '#e0b878', 0, .01, -.12).add(kotak(.23, .02, .006), '#e0b878', 0, .01, .08).add(sil(.026, .021, .022, 16), '#ffffff', .09, .013, .05).add(sil(.0235, .0235, .004, 16), '#c8200f', .09, .024, .05); serbukCili(k, 18, .15, .03, .1); return kump(k.mesh(), l); }
+
+  /* ---------- CHAR KUEY TEOW ---------- */
+  RONA.ckt = ['#fff4de', '#8a4314', '#1d120c'];
+  /* reben kuey teow: gelang leper yang bertindih */
+  function kueyTeow(n = 34, r = .1, t = .05) { const k = new Kit(); for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r * .62, q = .022 + rnd() * .03; k.add(donat(q, .0088, 4, 11, PI * (1 + rnd() * .8)), ['#d9d9d9', '#ffffff'], Math.cos(a) * d, .008 + (1 - d / r) * t * rnd() + i / n * t * .4, Math.sin(a) * d, { r: [PI / 2 + (rnd() - .5) * .9, (rnd() - .5) * .8, rnd() * 6], s: [1, 1, .36], j: .1 }); } return k; }
+  const CKT = {
+    telur: (k, r, y, n = 9) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(), d = Math.sqrt(rnd()) * r; k.add(bola(.017, 8, 6), i % 3 ? '#ffd45a' : '#fff6e2', Math.cos(a) * d, y + rnd() * .012, Math.sin(a) * d, { s: [1.3, .4, .9], r: [rnd(), rnd() * 3, 0], j: .08 }); }
+      for (let i = 0; i < n * 1.6; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r; i % 2 ? k.add(sil(.0028, .0032, .04, 6), '#fffdf2', Math.cos(a) * d, y + .004 + rnd() * .014, Math.sin(a) * d, { r: [PI / 2 + (rnd() - .5), 0, rnd() * 6] }).add(bola(.005, 6, 5), '#f3e27a', Math.cos(a) * d + .012, y + .01 + rnd() * .012, Math.sin(a) * d) : k.add(kotak(.007, .0022, .042), '#3f8f2e', Math.cos(a) * d, y + .006 + rnd() * .014, Math.sin(a) * d, { r: [(rnd() - .5) * .8, rnd() * 6, 0], j: .12 }); } },
+    udang: (k, r, y, n = 5, s = 1) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + .5, d = r * (n > 1 ? .35 + .6 * ((i * 7) % n) / n : 0), x = Math.cos(a) * d, z = Math.sin(a) * d, q = rnd() * 6; k.add(donat(.0195, .0092, 8, 14, PI * 1.25), ['#ff7a3c', '#ffc09a'], x, y + .008, z, { r: [PI / 2, 0, q], s }); for (let b = 0; b < 3; b++) { const c = -q + b * 1.05 + .5; k.add(donat(.0093, .0016, 5, 12), '#ffffff', x + Math.cos(c) * .0195 * s, y + .008, z + Math.sin(c) * .0195 * s, { r: [0, PI / 2 - c, 0], s: 1.03 * s }); } k.add(new T.ConeGeometry(.0105, .016, 5), '#e8481c', x + Math.cos(-q) * .0195 * s, y + .008, z + Math.sin(-q) * .0195 * s + .006, { r: [PI / 2, 0, q], s: [s, s, .45 * s] }); } },
+    kerang: (k, r, y, n = 9, s = 1) => { for (let i = 0; i < n; i++) { const a = i * 2.4, d = Math.sqrt((i + .3) / n) * r, x = Math.cos(a) * d, z = Math.sin(a) * d, q = rnd() * 3; k.add(bola(.0155, 10, 7), ['#8a3214', '#d9662c'], x, y + .007, z, { s: [1.15 * s, .62 * s, .85 * s], r: [0, q, 0], j: .1 }).add(bola(.0075, 7, 5), '#3a1a10', x + Math.cos(q) * .011 * s, y + .012, z - Math.sin(q) * .011 * s, { s: [1.3 * s, .7 * s, s] }).add(bola(.005, 6, 5), '#ffb27a', x - Math.cos(q) * .006 * s, y + .016, z, { s }); } },
+  };
+  /* kerang mentah dalam bekas masih berkulit */
+  function kulitKerang(k, x, y, z, s = 1, r = 0) { k.add(kubah(.024, .5, 14, 7), ['#8d8579', '#d9d0c0'], x, y, z, { s: [1.15 * s, .8 * s, s], r: [0, r, 0] }); for (let i = -3; i <= 3; i++) k.add(donat(.0243, .0017, 4, 12, PI), '#746b5f', x + Math.sin(r) * i * .0055 * s, y, z + Math.cos(r) * i * .0055 * s, { s: [1.12 * s * Math.sqrt(1 - i * i / 14), .8 * s * Math.sqrt(1 - i * i / 14), s], r: [0, r, 0] }); }
+  function cktSiap(v) {
+    const k = new Kit(), m = kueyTeow(40, .088, .045).mesh(bahanMasak(RONA.ckt[1])), t = new Kit(); m.position.y = .022; k.add(kotakBulat(.205, .034, .165, .012), '#fdfdfb', 0, .017, 0).add(kotak(.176, .002, .136), '#3f8f34', 0, .0355, 0, { j: .1 });
+    m.position.y = .034; CKT.telur(t, .066, .066, 4); if (v === 'udang') CKT.udang(t, .055, .084, 4, 1.35); if (v === 'kerang') CKT.kerang(t, .055, .082, 8, 1.15); return kump(k.mesh(), m, t.mesh(M.kilat));
+  }
+  /* api marak: menjilat keliling kuali dan menyambar ke dalamnya setiap kali dibalik */
+  function apiMarak(r = .19) {
+    const k = new Kit(), g = new T.Group(), lidah = (x, z, y, h, w, cx, cz, q) => k.add(larik([[0, 0], [w * .7, h * .08], [w, h * .24], [w * .78, h * .5], [w * .34, h * .78], [0, h]], 7), q, x, y, z, { r: [cx, 0, cz] });
+    /* lidah api luar jingga, teras kuning di dalamnya */
+    for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, h = .17 + rnd() * .1, w = .034 + rnd() * .012, c = Math.cos(a), t = Math.sin(a); lidah(c * r, t * r, -.01, h, w, t * .22, -c * .22, ['#ff7a12', '#ff2f05']); lidah(c * r * .985, t * r * .985, -.012, h * .55, w * .62, t * .22, -c * .22, ['#fff0a0', '#ffb01c']); }
+    for (let i = 0; i < 8; i++) { const a = i * 2.4, d = .03 + i * .011, h = .2 + rnd() * .15, w = .036 + rnd() * .014; lidah(Math.cos(a) * d, Math.sin(a) * d, .1, h, w, 0, 0, ['#ff8a1a', '#ff3407']); lidah(Math.cos(a) * d, Math.sin(a) * d + .012, .1, h * .55, w * .62, 0, 0, ['#fff2ae', '#ffb826']); }
+    const m = k.mesh(new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .9, depthWrite: false, toneMapped: false }), false), c = cahaya('#ff7a1a', .8, .4); c.position.y = .16; m.renderOrder = 6; g.add(m, c); g.userData = { m, c }; g.visible = false; return g;
+  }
+
   /* hasil siap (untuk ikon, dan untuk dihulur kepada pelanggan) */
   function produk(id, v) {
     if (id === 'apam') { const a = apamLipat(v), k = new Kit(); k.add(kotak(.3, .003, .2), '#fff', 0, .001, -.05); return kump(k.mesh(), a); }
@@ -273,6 +335,8 @@ const ASET = (() => {
     }
     if (id === 'kuih') { const k = new Kit(); k.add(kotakBulat(.17, .035, .12, .008), '#ffffff', 0, .018, 0); [['karipap', -.045, -.022], ['serimuka', .01, -.022], ['onde', .055, -.022], ['lapis', -.045, .028], ['ketayap', .01, .03], ['donat', .058, .028]].forEach(([n, x, z]) => KUIH[n](k, x, .034, z, .95)); return k.mesh(); }
     if (id === 'air') return airSiap(v);
+    if (id === 'gunting') return v === 'lidi' ? ayamLidiSiap() : ayamGuntingSiap();
+    if (id === 'ckt') return cktSiap(v);
     if (id === 'satay') { const s = sataySet(v), k = new Kit(); s.userData.daging.material.color.copy(C(RONA.satay[v][1])); k.add(kotak(.2, .003, .27), '#4b9c3a', 0, .001, .01, { j: .1 }); k.add(sil(.03, .024, .025, 16), '#ffffff', .1, .014, .09).add(sil(.027, .027, .004, 16), '#b5651d', .1, .026, .09, { j: .2 }); return kump(k.mesh(), s); }
   }
   function bahagian(jenis, n) {
@@ -539,7 +603,7 @@ const ASET = (() => {
     for (let i = 0; i < 6; i++) tali([-13 + i * 5.4, 5.3, -9.7], [-15.6 + i * 5.4, 3.1, -1.6], .55, 18, 1); for (let i = 0; i < 5; i++) { tali([-13 + i * 5.4, 6, -9.3], [-7.6 + i * 5.4, 6, -9.3], .3, 8); tali([-13 + i * 5.4, 5.8, -10.1], [-7.6 + i * 5.4, 5.8, -10.1], .35, 8); } g.add(k.mesh(M.mentol, false), t.mesh(M.jauh, false)); return g;
   }
   function kainMeja(id) {
-    const a = { apam: '#c9382f', lekor: '#2a69b4', nasi: '#2f9150', kuih: '#2f9150', air: '#d68b0c', satay: '#c9382f' }[id];
+    const a = { apam: '#c9382f', lekor: '#2a69b4', nasi: '#2f9150', kuih: '#2f9150', air: '#d68b0c', satay: '#c9382f', gunting: '#e07a1a', ckt: '#1b8184' }[id];
     /* alas plastik belang lebar yang berkilat */
     const t = kanvas(512, 512, x => { x.fillStyle = '#e6e9e3'; x.fillRect(0, 0, 512, 512); x.fillStyle = a; for (let i = -2; i < 6; i++) { x.save(); x.translate(i * 128 + 30, 0); x.transform(1, 0, .12, 1, 0, 0); x.fillRect(0, 0, 62, 512); x.restore(); } x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; for (let i = 0; i < 16; i++) { const p = rnd() * 512, q = rnd() * 512; x.beginPath(); x.moveTo(p, q); x.lineTo(p + 60 + rnd() * 90, q + rnd() * 26 - 13); x.stroke(); } x.strokeStyle = 'rgba(40,40,40,.08)'; for (let i = 0; i < 12; i++) { const p = rnd() * 512, q = rnd() * 512; x.beginPath(); x.moveTo(p, q); x.lineTo(p + rnd() * 100 - 50, q + rnd() * 100); x.stroke(); } });
     return new T.MeshStandardMaterial({ map: t, roughness: .3, envMapIntensity: .75 });
@@ -597,5 +661,5 @@ const ASET = (() => {
     },
   };
 
-  return { HIASAN, T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, lesung, alu, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
+  return { HIASAN, T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, ayamKeping, ayamLidi, jalurAyam, guntingBesar, papanPotong, penggoreng, kueyTeow, CKT, kulitKerang, apiMarak, BAHAGI, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, lesung, alu, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
 })();

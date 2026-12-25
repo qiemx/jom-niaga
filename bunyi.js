@@ -14,7 +14,7 @@ const BUNYI = tetapan => {
   /* panjang gelung dalam saat; fail ada lebihan 0.1 saat di kedua-dua hujung supaya sambungan tak berbunyi */
   const GELUNG = { ramai: 40, hujan: 21, goreng: 6, bara: 4.4, didih: 6.2, jenset: 4.6 };
   const KLIP = ['tuang', 'limpah', 'hidup', 'guruh', 'kucing1', 'kucing2', 'kucing3', 'syiling', 'syiling2', 'nota', 'qr', 'plastik', 'kertas', 'gelas'];
-  const LAUNG = ['umum1', 'umum2', 'umum3', 'umum4', 'apam', 'lekor', 'nasi', 'kuih', 'air', 'satay']; KLIP.push(...LAUNG.map(n => 'laung-' + n));
+  const LAUNG = ['umum1', 'umum2', 'umum3', 'umum4', 'apam', 'lekor', 'nasi', 'kuih', 'air', 'satay', 'gunting', 'ckt']; KLIP.push(...LAUNG.map(n => 'laung-' + n));
   const mentah = {}, ambil = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
   for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = ambil(`bunyi/${n}.mp3`).then(a => a || (n.startsWith('laung-') ? ambil(n + '.mp3') : null)); /* laungan boleh berada di dalam atau di luar folder bunyi */
   let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
@@ -77,11 +77,12 @@ const BUNYI = tetapan => {
   /* ---- duit dan pelanggan ---- */
   f.nota = buat(() => main('nota', .8, 1));
   f.duit = buat(tunai => { if (tunai ? main('syiling', .8, .95 + R() * .1) : main('qr', .8)) return; [1180, 1570, 2100].forEach((x, i) => nada(x, kini() + i * .07, .28, 'triangle', .13)); });
+  f.gunting = buat(() => { desir(kini(), .07, 5200, .32, 'highpass'); nada(2600, kini() + .05, .05, 'square', .05); desir(kini() + .07, .05, 3600, .24, 'highpass'); });
   f.marah = buat(() => { nada(300, kini(), .18, 'triangle', .12); nada(220, kini() + .16, .28, 'triangle', .12); });
   f.menang = buat(() => [523, 659, 784, 1046].forEach((x, i) => nada(x, kini() + i * .12, .4, 'triangle', .14)));
   /* Laung: suara Bahasa Melayu (fail bunyi/laung-*.mp3); loceng tangan jika fail belum dimuat */
   f.laung = buat(kunci => {
-    if (main('laung-' + kunci, 1.05, .98 + R() * .04)) return;
+    if (main('laung-' + kunci, 1.05, .98 + R() * .04) || (kunci === 'gunting' || kunci === 'ckt') && main('laung-umum1', 1.05, .98 + R() * .04)) return; /* suara umum jika fail jualan baru belum dimuat naik */
     for (let i = 0; i < 6; i++) [1, 2.02, 3.01, 4.2].forEach((k, j) => nada(880 * k * (i % 2 ? 1.03 : 1), kini() + i * .13, .45 / (j + 1), 'sine', .13 / (j + 1)));
   });
   /* peniaga lain melaung dari jauh */

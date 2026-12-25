@@ -2,7 +2,7 @@
 /* sw.js: simpan semua fail supaya game boleh dimainkan tanpa internet.
    Kod dan halaman: ambil dari internet dulu, guna simpanan bila luar talian.
    Bunyi, fon, ikon dan Three.js: guna simpanan dulu. Naikkan nombor VERSI kalau fail jenis ini ditukar. */
-const VERSI = 'taukeh-v3';
+const VERSI = 'taukeh-v4';
 const FAIL = [
   "./",
   "aset.js",
@@ -22,6 +22,8 @@ const FAIL = [
   "bunyi/laci.mp3",
   "laung-air.mp3",
   "laung-apam.mp3",
+  "laung-ckt.mp3",
+  "laung-gunting.mp3",
   "laung-kuih.mp3",
   "laung-lekor.mp3",
   "laung-nasi.mp3",
