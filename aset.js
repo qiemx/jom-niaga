@@ -91,7 +91,7 @@ const ASET = (() => {
     if (o.malap) m.material.color.setScalar(o.malap); return m;
   }
   /* sepanduk bercetak: jalur warna, tajuk bergaris luar, baris kecil dan lukisan makanan ringkas */
-  function sepanduk(tajuk, kecil, w, h, a, b, fg = '#ffffff', hias = '#ffd21f') {
+  function sepanduk(tajuk, kecil, w, h, a, b, fg = '#ffffff', hias = '#ffd21f', bungkus = false) {
     const ph = 256, pw = Math.min(2048, Math.round(ph * w / h));
     const t = kanvas(pw, ph, x => {
       const g = x.createLinearGradient(0, 0, 0, ph); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, pw, ph);
@@ -100,8 +100,10 @@ const ASET = (() => {
       const bulat = (cx, cy, q) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, q, 0, 7); x.fill(); x.fillStyle = '#e8a33c'; x.beginPath(); x.arc(cx, cy + q * .3, q * .72, Math.PI, 0); x.fill(); x.fillStyle = '#b5651d'; x.fillRect(cx - q * .72, cy + q * .26, q * 1.44, q * .16); x.fillStyle = hias; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(cx + i * q * .26, cy + q * .34, q * .1, 0, 7); x.fill(); } };
       const q = ph * .27, luas = pw > ph * 2.6; if (luas) { bulat(q * 1.2, ph * .45, q); bulat(pw - q * 1.2, ph * .45, q); }
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const had = pw - (luas ? q * 5.2 : 40); let s = 118; x.font = `${s}px ${FON}`; const l = x.measureText(tajuk).width; if (l > had) s *= had / l; x.font = `${s}px ${FON}`;
-      x.strokeStyle = 'rgba(20,10,8,.75)'; x.lineWidth = s * .17; x.strokeText(tajuk, pw / 2, ph * .4); x.fillStyle = fg; x.fillText(tajuk, pw / 2, ph * .4);
-      x.font = `44px ${FON}`; const k = Math.min(1, had / x.measureText(kecil).width); x.font = `${44 * k}px ${FON}`; x.lineWidth = 9; x.strokeText(kecil, pw / 2, ph * .77); x.fillStyle = '#fff'; x.fillText(kecil, pw / 2, ph * .77);
+      /* bungkus: ayat panjang dipecah dua baris supaya huruf kekal besar */
+      let B = [kecil], yt = .4; if (bungkus) { x.font = `44px ${FON}`; if (x.measureText(kecil).width > had * 1.12 && /\S\s+\S/.test(kecil)) { const m = kecil.length / 2, i = [...kecil.matchAll(/\s+/g)].map(q => q.index).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0]; B = [kecil.slice(0, i), kecil.slice(i).trim()]; yt = .31; } x.font = `${s}px ${FON}`; }
+      x.strokeStyle = 'rgba(20,10,8,.75)'; x.lineWidth = s * .17; x.strokeText(tajuk, pw / 2, ph * yt); x.fillStyle = fg; x.fillText(tajuk, pw / 2, ph * yt);
+      B.forEach((t, i) => { const y = ph * (B.length > 1 ? [.65, .85][i] : .77), z = B.length > 1 ? 48 : 44; x.font = `${z}px ${FON}`; const k = Math.min(1, had / Math.max(1, x.measureText(t).width)); x.font = `${z * k}px ${FON}`; x.lineWidth = 9; x.strokeText(t, pw / 2, y); x.fillStyle = '#fff'; x.fillText(t, pw / 2, y); });
     });
     return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t }));
   }
@@ -522,5 +524,52 @@ const ASET = (() => {
     const p = new T.PMREMGenerator(renderer), e = p.fromScene(s, .03).texture; p.dispose(); return e;
   }
 
-  return { T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, lesung, alu, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
+  /* ---------- HIASAN KEDAI ----------
+     Dibina menghala +z (ke arah pelanggan), z = 0 di garisan depan kanopi. L: panjang meja */
+  const RONA_H = ['#e5322d', '#ffd21f', '#1fa463', '#2f8fe0', '#f0569a', '#ff8a1f'];
+  const HIASAN = {
+    karpet(L) { const k = new Kit(), w = L + .1; k.add(kotak(w, .014, 1.2), ['#8f1420', '#c4202c'], 0, .012, .62); for (const s of [-1, 1]) k.add(kotak(.035, .017, 1.2), '#ffcf3a', s * (w / 2 - .06), .012, .62); k.add(kotak(w, .017, .035), '#ffcf3a', 0, .012, 1.16); return k.mesh(); },
+    bendera(L, o) {
+      const hw = L / 2 + .2, k = new Kit(), n = Math.round(L * 7), Y = t => 3.34 - Math.sin(t * PI) * .27, kc = o.kecil ? .7 : 3.38, q = t => [-hw + t * hw * 2, Y(t), .05];
+      for (const s of [-1, 1]) k.add(sil(.016, .022, kc, 8), ['#c9964e', '#e0b571'], s * hw, 3.38 - kc / 2, .05).add(bola(.034, 10, 8), '#ffd21f', s * hw, 3.4, .05);
+      for (let i = 0; i < n; i++) { const a = q(i / n), b = q((i + 1) / n), m = q((i + .5) / n), l = hw * 2 / n * .44; batang(k, a, b, .008, '#fff6e4'); for (const d of [1, -1]) k.add(segi([-l * d, 0, 0], [0, -.17, 0], [l * d, 0, 0]), RONA_H[i % 6], m[0], m[1], m[2] + d * .001); }
+      return k.mesh(M.biasa, false);
+    },
+    pokok(L) {
+      const k = new Kit(); for (const s of [-1, 1]) { const x = 0, z = 0, asal = k.b.length; k.add(larik([[0, 0], [.085, 0], [.12, .19], [.132, .19], [.132, .225], [.112, .225], [.105, .19], [0, .19]], 20), ['#a8472a', '#d46a40'], x, 0, z).add(sil(.1, .1, .01, 16), '#3a2618', x, .2, z);
+        for (let i = 0; i < 26; i++) { const a = i * 2.4, e = .25 + (i % 5) * .13, d = .055 + (i % 3) * .035; k.add(bola(.062, 8, 6), ['#1f7a3c', '#2f9a4c', '#46b45a'][i % 3], x + Math.cos(a) * d * 1.5, .23 + e * .62, z + Math.sin(a) * d * 1.3, { s: [1.25, .42, .75], r: [Math.sin(a) * .7, -a, Math.cos(a) * .7], j: .12 }); }
+        for (let i = 0; i < 7; i++) { const a = i * 2.1 + s, y = .38 + (i % 4) * .1, d = .1 + (i % 2) * .035, fx = x + Math.cos(a) * d, fz = z + .03 + Math.abs(Math.sin(a)) * d, w = s < 0 ? '#e8283c' : '#ff5f9e'; for (let q = 0; q < 5; q++) k.add(bola(.026, 8, 6), w, fx + Math.cos(q * 1.257) * .026, y + Math.sin(q * 1.257) * .026, fz, { s: [1, 1, .5] }); k.add(bola(.014, 8, 6), '#ffd21f', fx, y, fz + .016); }
+        for (const [p] of k.b.slice(asal)) for (let i = 0; i < p.length; i += 3) { p[i] = p[i] * .74 + s * (L / 2 + .13); p[i + 1] *= .92; p[i + 2] = p[i + 2] * .74 + .2; } }
+      return k.mesh();
+    },
+    menu(L, o) {
+      const g = new T.Group(), k = new Kit(), x = -L / 2 - .46, B = o.menu || ['Apam RM3'], h = .74, w = .5; for (const s of [-1, 1]) { const m = new T.Group(); k.add(kotak(w + .07, h + .1, .022), ['#8a5a2c', '#b57a3e'], x, .43, .42 + s * .13, { r: [-s * .24, 0, 0] }); }
+      const t = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: kanvas(384, 568, (c, W, H) => { c.fillStyle = '#22372e'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; const tl = (s, y, z, f) => { let q = z; c.font = `${q}px ${TULIS}`; q *= Math.min(1, (W - 40) / c.measureText(s).width); c.font = `${q}px ${TULIS}`; c.fillStyle = f; c.fillText(s, W / 2, y); }; tl('MENU', 78, 104, '#ffd84d'); c.fillRect(60, 142, W - 120, 5); const b = B.flat(), jr = Math.min(104, 390 / b.length); b.forEach((s, i) => tl(s, 190 + jr * (i + .3), Math.min(76, jr * .86), i % 2 ? '#ffd9a0' : '#ffffff')); }) })); t.position.set(x, .43, .42 + .143); t.rotation.x = -.24; g.add(k.mesh(), t); g.rotation.y = .0; return g;
+    },
+    tanglung(L, o) {
+      const k = new Kit(), t = new Kit(), g = new T.Group(), n = o.kecil ? 3 : Math.max(4, Math.round(L / .3)), tl = o.kecil ? .1 : .3; for (let i = 0; i < n; i++) { const x = -L / 2 + (i + .5) * L / n, y = 1.93 - (i % 2) * .02, w = [['#c9201a', '#ff6a3c'], ['#e09a00', '#ffe25a'], ['#c92470', '#ff86b8'], ['#148a50', '#6fe08e']][i % 4];
+        k.add(bola(.066, 18, 12), w, x, y, -.02, { s: [1, .82, 1] }); for (let q = 0; q < 8; q++) t.add(donat(.0672, .002, 4, 18), '#8e1712', x, y, -.02, { r: [0, q * PI / 8, 0], s: [1, .82, 1] }); for (const s of [-1, 1]) t.add(sil(.028, .028, .017, 14), '#ffcf3a', x, y + s * .055, -.02); t.add(sil(.003, .003, tl, 4), '#2a1a14', x, y + .06 + tl / 2, -.02).add(sil(.004, .012, .055, 8), '#ffcf3a', x, y - .088, -.02); const c = cahaya(w[1], .4, .28); c.position.set(x, y, -.02); g.add(c); }
+      g.add(k.mesh(M.nyala, false), t.mesh(M.biasa, false)); return g;
+    },
+    belon(L) {
+      const k = new Kit(), hw = L / 2 + .33; for (const s of [-1, 1]) { k.add(sil(.13, .15, .05, 18), '#e8eef2', s * hw, .025, .05); for (let i = 0; i < 13; i++) for (let q = 0; q < 4; q++) { const a = q * PI / 2 + i * .55; k.add(bola(.083, 12, 9), RONA_H[(i + q * 2) % 6], s * hw + Math.cos(a) * .078, .13 + i * .148, .05 + Math.sin(a) * .078, { s: [1, 1.08, 1] }); }
+        const st = new T.Shape(); for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, d = i % 2 ? .085 : .19; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } st.closePath(); k.add(tekan(st, .05, .02), '#ffd21f', s * hw, 2.22, .02); }
+      return k.mesh(M.kilat);
+    },
+    neon(L) {
+      const w = 1.12, h = .36, y = 2.62, g = new T.Group(), k = new Kit(); k.add(kotak(w + .08, h + .08, .04), '#1a1420', 0, y, 0); for (const s of [-1, 1]) k.add(kotak(.025, .4, .025), '#3a3d44', s * .4, y - .28, -.03);
+      const tx = kanvas(1024, 330, (x, W, H) => { x.fillStyle = '#1a1420'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const garis = (w1, w2, f) => { for (const [b, l, c] of [[46, 16, w1], [18, 11, w1], [0, 5, w2]]) { x.shadowColor = w1; x.shadowBlur = b; x.lineWidth = l; x.strokeStyle = c; f(); } }; let s = 150; x.font = `${s}px ${FON}`; s *= Math.min(1, 830 / x.measureText('JOM SINGGAH').width); x.font = `${s}px ${FON}`; garis('#ff3d8b', '#ffe3ef', () => x.strokeText('JOM SINGGAH', W / 2, H / 2 + 6)); garis('#25d8ff', '#e6fbff', () => { x.beginPath(); const r = 44, a = 28; x.moveTo(a + r, a); x.arcTo(W - a, a, W - a, H - a, r); x.arcTo(W - a, H - a, a, H - a, r); x.arcTo(a, H - a, a, a, r); x.arcTo(a, a, W - a, a, r); x.closePath(); x.stroke(); }); });
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx, toneMapped: false })); m.position.set(0, y, .026); const c1 = cahaya('#ff3d8b', 1.5, .3), c2 = cahaya('#25d8ff', 1, .16); c1.position.set(-.25, y, .06); c2.position.set(.35, y, .06); g.add(k.mesh(), m, c1, c2); g.userData.neon = [m, c1, c2]; return g;
+    },
+    /* Si Ketupat: maskot kembung ciptaan game ini */
+    maskot(L) {
+      const g = new T.Group(), b = new Kit(), x = L / 2 + .6, W = ['#8fcf3c', '#d9e85a', '#6fb52e']; const n = 6, s = .098; b.add(kotakBulat(n * s, n * s, .2, .05), '#5a9a26', 0, .64, 0, { r: [0, 0, PI / 4] });
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const u = (i - (n - 1) / 2) * s, v = (j - (n - 1) / 2) * s, c = Math.SQRT1_2, z = (i + j) % 2 ? .1 : .112; for (const d of [1, -1]) b.add(kotakBulat(s * .97, s * .97, .03, .009), W[(i + j) % 2 ? 1 : (i % 4 ? 0 : 2)], (u - v) * c, .64 + (u + v) * c, d * z, { r: [0, 0, PI / 4] }); }
+      for (const q of [-1, 1]) { b.add(bola(.062, 16, 12), '#ffffff', q * .1, .71, .125, { s: [.9, 1.15, .45] }).add(bola(.034, 12, 9), '#1a1412', q * .092, .7, .152, { s: [.9, 1.15, .4] }).add(bola(.011, 8, 6), '#ffffff', q * .092 + .012, .72, .167).add(bola(.036, 12, 9), '#ff8f8f', q * .19, .61, .125, { s: [1, .7, .35] }); b.add(kapsul(.042, .12, 10), '#6fb52e', q * .13, .16, 0).add(bola(.07, 14, 10), '#d8322b', q * .135, .055, .03, { s: [1, .68, 1.4] }); }
+      b.add(donat(.062, .013, 8, 18, PI), '#7a1a14', 0, .625, .13, { r: [0, 0, PI] }); b.add(sil(.115, .125, .12, 22), ['#15151c', '#2c2c3a'], 0, 1.06, 0).add(sil(.127, .127, .022, 22), '#ffcf3a', 0, 1.012, 0);
+      const badan = b.mesh(M.kilat); const tg = q => { const k = new Kit(); k.add(kapsul(.036, .16, 10), '#6fb52e', 0, .1, 0).add(bola(.056, 12, 9), '#ffffff', 0, .23, 0); const m = k.mesh(M.kilat); m.position.set(q * .37, .64, 0); m.rotation.z = -q * (q > 0 ? .5 : 2.3); return m; }, a = tg(1), c = tg(-1); g.add(badan, a, c); g.position.set(x, 0, .42); g.rotation.y = -.16; g.userData.lambai = a; return g;
+    },
+  };
+
+  return { HIASAN, T, C, M, Kit, kump, std, rnd, kotak, sil, bola, kubah, donat, kapsul, larik, kotakBulat, papan, sepanduk, kanopiLipat, plastikGantung, dulangBulat, bakul, bekasPutih, TULIS, kanvas, cahaya, texGlow, FON, apamLipat, topping, lekorTimbun, bahanMasak, beras, WNASI, LAUK, KUIH, AIR, RONA, cawan, balang, sataySet, produk, bahagian, dulang, mangkuk, acuan, kuali, dapur, apiBiru, pengukus, periuk, lesung, alu, pemanggang, kipas, botol, daun, orang, PELAKON, kucing, tangan, cincin, kanopi, geraiSeberang, langit, latar, lorong, lampuTali, kainMeja, persekitaran, DUA };
 })();
