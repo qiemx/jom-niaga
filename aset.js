@@ -90,15 +90,41 @@ const ASET = (() => {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, side: o.dua ? T.DoubleSide : T.FrontSide }));
     if (o.malap) m.material.color.setScalar(o.malap); return m;
   }
+  /* logo bulat di papan tanda: satu lukisan untuk setiap jenis jualan, dalam bulatan berjejari 1 */
+  const LUKIS = x => {
+    const b = (f, s, w = .07) => { if (f) { x.fillStyle = f; x.fill(); } if (s) { x.strokeStyle = s; x.lineWidth = w; x.stroke(); } };
+    return {
+      o: (cx, cy, a, c, f, s, r = 0, w) => { x.beginPath(); x.ellipse(cx, cy, a, c, r, 0, Math.PI * 2); b(f, s, w); },
+      p: (t, f, s, w, tutup = true) => { x.beginPath(); t.forEach((q, i) => q.length > 4 ? x.bezierCurveTo(...q) : q.length > 2 ? x.quadraticCurveTo(...q) : i ? x.lineTo(...q) : x.moveTo(...q)); if (tutup) x.closePath(); b(f, s, w); },
+      g: (t, s, w) => { x.beginPath(); t.forEach((q, i) => q.length > 2 ? x.quadraticCurveTo(...q) : i ? x.lineTo(...q) : x.moveTo(...q)); b(0, s, w); },
+      k: (cx, cy, w, h, j, f, s, r = 0, t) => { x.save(); x.translate(cx, cy); x.rotate(r); x.beginPath(); x.moveTo(-w / 2 + j, -h / 2); x.arcTo(w / 2, -h / 2, w / 2, h / 2, j); x.arcTo(w / 2, h / 2, -w / 2, h / 2, j); x.arcTo(-w / 2, h / 2, -w / 2, -h / 2, j); x.arcTo(-w / 2, -h / 2, w / 2, -h / 2, j); x.closePath(); b(f, s, t); x.restore(); },
+      u: (cx, cy, r, f, s, w) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI); x.closePath(); b(f, s, w); },
+    };
+  };
+  const LOGO = {
+    apam(x) { x.fillStyle = '#e8a33c'; x.beginPath(); x.arc(0, .3, .72, Math.PI, 0); x.fill(); x.fillStyle = '#b5651d'; x.fillRect(-.72, .26, 1.44, .16); x.fillStyle = '#ffd21f'; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(i * .26, .34, .1, 0, 7); x.fill(); } },
+    lekor(x, l) { for (const [a, b, c] of [[-.3, -.18, -1.25], [.3, -.18, -1.9], [0, -.26, -1.57]]) { l.k(a, b, 1, .3, .15, '#b9702f', '#7a4218', c); l.k(a, b, .62, .06, .03, '#dd9a55', 0, c); } l.p([[-.5, .12], [.5, .12], [.36, .74], [-.36, .74]], '#fff', '#b02a20'); l.p([[-.47, .26], [.47, .26], [.42, .5], [-.42, .5]], '#e0342b'); },
+    nasi(x, l) { l.p([[-.82, .3], [0, .82, .82, .3], [.6, .02], [-.6, .02]], '#2f9a4c', '#1c6b33'); x.beginPath(); x.arc(-.12, .28, .5, Math.PI, 0); x.closePath(); x.fillStyle = '#fffdf4'; x.fill(); x.strokeStyle = '#b9ad92'; x.lineWidth = .06; x.stroke(); for (const [a, b] of [[-.3, .1], [-.1, -.04], [.08, .12], [-.16, .16]]) l.k(a, b, .1, .04, .02, '#d9ceb2', 0, a * 3); l.o(.44, .22, .24, .19, '#fff', '#c9b98f', -.2, .05); l.o(.45, .23, .11, .1, '#ff9d1f'); l.o(-.2, .37, .34, .13, '#c4201c'); l.o(-.3, .34, .05, .03, '#ff7a5a'); l.o(.2, .42, .13, .09, '#a9d95c', '#3f8a2c', 0, .04); },
+    kuih(x, l) { ['#ff7fae', '#fff', '#5cc46a', '#fff', '#ff7fae'].forEach((w, i) => l.k(-.2, -.36 + i * .16, .82, .165, .02, w)); l.k(-.2, -.04, .84, .82, .05, 0, '#a83a68', 0, .06); for (const [a, b] of [[.18, .48], [.55, .42], [.4, .12]]) { l.o(a, b, .22, .22, '#3f9d3a', '#22671f', 0, .05); for (const [c, d] of [[-.08, -.08], [.07, -.02], [-.02, .09]]) l.k(a + c, b + d, .09, .035, .015, '#fff', 0, c * 9); } },
+    air(x, l) { l.g([[.1, -.3], [.24, -.84], [.44, -.84]], '#1c6fd0', .1); l.p([[-.42, -.4], [.42, -.4], [.3, .76], [-.3, .76]], '#ffe0e6'); l.p([[-.39, -.16], [.39, -.16], [.3, .76], [-.3, .76]], '#ef3f62'); l.k(-.12, .02, .2, .2, .04, '#ffd3dc', 0, .3); l.k(.14, .14, .2, .2, .04, '#ffd3dc', 0, -.35); l.p([[-.42, -.4], [.42, -.4], [.3, .76], [-.3, .76]], 0, '#8e1a34'); l.k(0, -.42, 1, .14, .06, '#fff', '#8e1a34', 0, .06); },
+    satay(x, l) { for (const d of [-.36, 0, .36]) { x.save(); x.translate(d * .75, d * .75); x.rotate(-.785); l.g([[-.84, 0], [.76, 0]], '#c9964e', .07); for (let i = 0; i < 4; i++) { l.k(-.2 + i * .23, 0, .23, .25, .08, '#a8561f', '#5e2a0c', 0, .05); l.k(-.2 + i * .23, -.05, .1, .05, .02, '#e59a4a'); } x.restore(); } },
+    buah(x, l) { l.u(0, -.24, .82, '#1f8a3c'); l.u(0, -.24, .69, '#eaf7c8'); l.u(0, -.24, .6, '#ee3a3f'); for (const [a, b] of [[-.32, -.06], [0, -.1], [.32, -.06], [-.16, .14], [.16, .14]]) l.o(a, b, .04, .07, '#2a1410'); },
+    goreng(x, l) { x.save(); x.rotate(.7); l.k(0, .5, .16, .56, .08, '#fff6e4', '#8a6a44', 0, .06); l.o(-.09, .78, .12, .1, '#fff6e4', '#8a6a44', 0, .06); l.o(.09, .78, .12, .1, '#fff6e4', '#8a6a44', 0, .06); l.k(0, .6, .11, .3, .05, '#fff6e4'); l.p([[-.12, .4], [-.62, .16, -.6, -.76, 0, -.76], [.6, -.76, .62, .16, .12, .4]], '#d57a22', '#8a3f0c'); for (const [a, b] of [[-.2, -.4], [.16, -.5], [.22, -.12], [-.12, -.02], [0, -.26]]) l.o(a, b, .07, .05, '#f5b04e', 0, a * 3); x.restore(); },
+    belon(x, l) { for (const [a, b, w, s] of [[-.4, -.22, '#1c8fe0', '#0f5c96'], [.4, -.22, '#ffc61a', '#b88200'], [0, -.4, '#ef3f7f', '#9c1a48']]) { l.g([[a, b + .36], [a * .4, .4, 0, .82]], '#5a5a66', .05); l.p([[a - .08, b + .42], [a, b + .3], [a + .08, b + .42]], w, s, .04); l.o(a, b, .28, .35, w, s, 0, .05); l.o(a - .1, b - .13, .05, .09, 'rgba(255,255,255,.8)', 0, .4); } },
+    baju(x, l) { l.p([[-.26, -.6], [0, -.36, .26, -.6], [.46, -.54], [.84, -.16], [.58, .1], [.42, -.06], [.42, .66], [-.42, .66], [-.42, -.06], [-.58, .1], [-.84, -.16], [-.46, -.54]], '#1c6fd0', '#0f3f7c'); l.k(0, .16, .82, .16, .01, '#ffd21f'); },
+    murtabak(x, l) { x.save(); x.rotate(-.14); l.k(0, .06, 1.24, 1.02, .12, '#eda63a', '#8f4a10'); for (const [a, b] of [[-.42, -.24], [.02, -.28], [.44, -.2], [-.4, .3], [.06, .34], [.42, .28]]) { l.o(a, b, .12, .09, '#b9651b', 0, a); l.o(a + .09, b + .1, .04, .03, '#3f9a3a'); } l.g([[-.21, -.44], [-.21, .56]], '#8f4a10', .05); l.g([[.21, -.44], [.21, .56]], '#8f4a10', .05); l.g([[-.61, .06], [.61, .06]], '#8f4a10', .05); x.restore(); },
+    roti(x, l) { x.save(); x.rotate(-.3); l.k(0, .24, 1.5, .34, .16, '#d98f3c', '#8a4a14'); l.p([[-.74, .1], [-.5, .26, -.32, .1], [-.1, .28, .1, .1], [.34, .28, .52, .1], [.66, .22, .76, .1], [.7, -.06], [-.7, -.06]], '#4fae3c'); l.k(0, .02, 1.4, .14, .06, '#8a3d1a'); l.k(0, -.2, 1.5, .42, .2, '#efab52', '#8a4a14'); l.g([[-.54, -.14], [-.36, -.3], [-.18, -.14], [0, -.3], [.18, -.14], [.36, -.3], [.54, -.14]], '#d8241c', .075); x.restore(); },
+    kasut(x, l) { l.p([[-.78, -.34], [-.6, -.22, -.4, -.4], [-.24, -.44], [.02, -.06, .4, .04], [.82, .1, .8, .38], [-.78, .38]], '#e5322d', '#7c1210'); l.p([[-.8, .34], [.82, .34], [.8, .56, .62, .56], [-.64, .56], [-.82, .54, -.8, .34]], '#fff', '#33333c', .06); for (const a of [0, .15, .3]) l.g([[-.16 + a, -.2 + a * .62], [-.3 + a, -.04 + a * .62]], '#fff', .07); l.g([[-.66, .16], [-.3, .26, .1, .16]], '#fff', .09); },
+  };
   /* sepanduk bercetak: jalur warna, tajuk bergaris luar, baris kecil dan lukisan makanan ringkas */
-  function sepanduk(tajuk, kecil, w, h, a, b, fg = '#ffffff', hias = '#ffd21f', bungkus = false) {
+  function sepanduk(tajuk, kecil, w, h, a, b, fg = '#ffffff', hias = '#ffd21f', bungkus = false, logo = ['apam']) {
     const ph = 256, pw = Math.min(2048, Math.round(ph * w / h));
     const t = kanvas(pw, ph, x => {
       const g = x.createLinearGradient(0, 0, 0, ph); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, pw, ph);
       x.fillStyle = hias; x.beginPath(); x.moveTo(0, ph); x.lineTo(0, ph * .8); x.bezierCurveTo(pw * .3, ph * .62, pw * .6, ph * 1.02, pw, ph * .74); x.lineTo(pw, ph); x.fill();
       x.fillStyle = 'rgba(255,255,255,.14)'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(pw * (i + .5) / 9, i % 2 ? 26 : ph * .66, 20 + (i * 7) % 26, 0, 7); x.fill(); }
-      const bulat = (cx, cy, q) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, q, 0, 7); x.fill(); x.fillStyle = '#e8a33c'; x.beginPath(); x.arc(cx, cy + q * .3, q * .72, Math.PI, 0); x.fill(); x.fillStyle = '#b5651d'; x.fillRect(cx - q * .72, cy + q * .26, q * 1.44, q * .16); x.fillStyle = hias; for (let i = -2; i < 3; i++) { x.beginPath(); x.arc(cx + i * q * .26, cy + q * .34, q * .1, 0, 7); x.fill(); } };
-      const q = ph * .27, luas = pw > ph * 2.6; if (luas) { bulat(q * 1.2, ph * .45, q); bulat(pw - q * 1.2, ph * .45, q); }
+      const bulat = (cx, cy, q, j) => { x.save(); x.translate(cx, cy); x.scale(q, q); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.lineJoin = x.lineCap = 'round'; (LOGO[j] || LOGO.apam)(x, LUKIS(x)); x.restore(); };
+      const q = ph * .27, luas = pw > ph * 2.6; if (luas) { bulat(q * 1.2, ph * .45, q, logo[0]); bulat(pw - q * 1.2, ph * .45, q, logo[logo.length - 1]); }
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const had = pw - (luas ? q * 5.2 : 40); let s = 118; x.font = `${s}px ${FON}`; const l = x.measureText(tajuk).width; if (l > had) s *= had / l; x.font = `${s}px ${FON}`;
       /* bungkus: ayat panjang dipecah dua baris supaya huruf kekal besar */
       let B = [kecil], yt = .4; if (bungkus) { x.font = `44px ${FON}`; if (x.measureText(kecil).width > had * 1.12 && /\S\s+\S/.test(kecil)) { const m = kecil.length / 2, i = [...kecil.matchAll(/\s+/g)].map(q => q.index).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0]; B = [kecil.slice(0, i), kecil.slice(i).trim()]; yt = .31; } x.font = `${s}px ${FON}`; }
@@ -467,8 +493,8 @@ const ASET = (() => {
     plastikGantung(k, -w / 2 + .22, 2.02, -.06, 6); if (i % 2) plastikGantung(k, w / 2 - .3, 2.02, -.06, 5);
     const L = new Kit(); for (const q of [-.85, 0, .85]) { L.add(bola(.052, 12, 9), '#ffffff', q, 1.93, -.16); k.add(sil(.024, .03, .06, 8), '#dfe3e6', q, 1.985, -.16).add(sil(.004, .004, .12, 4), '#16171b', q, 2.06, -.16); }
     akar.add(k.mesh(M.jauh, false), kn.mesh(M.nyala, false), L.mesh(M.mentol, false));
-    if (i % 3 !== 2) { const f = sepanduk(N, K, w - .12, .36, c1, c2); f.position.set(0, 2.17, .03); akar.add(f); } else { const f = papan(N, w * .7, .15, W, W === '#ffc61a' ? '#8e1712' : '#ffffff'); f.position.set(0, 2.235, .022); akar.add(f); }
-    const kaki = sepanduk(N, K, tw, .74, c1, c2, '#ffffff', i % 2 ? '#ffd21f' : '#ffffff'); kaki.position.set(0, .41, z + .312); akar.add(kaki);
+    if (i % 3 !== 2) { const f = sepanduk(N, K, w - .12, .36, c1, c2, '#ffffff', '#ffd21f', false, [jenis]); f.position.set(0, 2.17, .03); akar.add(f); } else { const f = papan(N, w * .7, .15, W, W === '#ffc61a' ? '#8e1712' : '#ffffff'); f.position.set(0, 2.235, .022); akar.add(f); }
+    const kaki = sepanduk(N, K, tw, .74, c1, c2, '#ffffff', i % 2 ? '#ffd21f' : '#ffffff', false, [jenis]); kaki.position.set(0, .41, z + .312); akar.add(kaki);
     const halo = []; for (const q of [-.85, 0, .85]) { const h = cahaya('#fff0cf', 1.05, .5); h.position.set(q, 1.93, -.08); akar.add(h); halo.push(h); } return { g: akar, halo };
   }
   /* langit senja: awan berjalur (hingar berlapis) yang disimbah cahaya jingga dari ufuk */

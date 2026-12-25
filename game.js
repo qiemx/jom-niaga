@@ -257,7 +257,7 @@ function modelRadio() {
 let radioM = null, radioHit = null;
 /* ayat di kain depan gerai: pemain tulis sendiri, satu untuk setiap kedai (S.ayat) */
 const AYAT_ASAL = 'Singgah dan rasa dulu', AYAT_MAKS = 32, ayat = () => (typeof S.ayat === 'string' ? S.ayat : '').replace(/\s+/g, ' ').trim().slice(0, AYAT_MAKS) || AYAT_ASAL; let kainDepan = null;
-function tulisKain() { if (!kainDepan) return; const n = S.milik.length, q = A.sepanduk(namaKedai(S.milik).toUpperCase(), ayat(), n * JARAK + (n - 1) * CELAH - .02, .78, D[S.milik[0]].warna, '#5a120d', '#ffffff', '#ffd21f', true); kainDepan.material.map.dispose(); kainDepan.material.map = q.material.map; q.material.dispose(); q.geometry.dispose(); }
+function tulisKain() { if (!kainDepan) return; const n = S.milik.length, q = A.sepanduk(namaKedai(S.milik).toUpperCase(), ayat(), n * JARAK + (n - 1) * CELAH - .02, .78, D[S.milik[0]].warna, '#5a120d', '#ffffff', '#ffd21f', true, S.milik); kainDepan.material.map.dispose(); kainDepan.material.map = q.material.map; q.material.dispose(); q.geometry.dispose(); }
 function binaGerai(ids) {
   while (gerai.children.length) { const c = gerai.children[0]; buangGeo(c); buangTek(c); gerai.remove(c); } stesen = []; G.billboard = []; const n = ids.length, k = new A.Kit(), kn = new A.Kit(), km = new A.Kit(), L = n * JARAK + (n - 1) * CELAH, cx = xMeja(n - 1) / 2;
   ids.forEach((id, i) => {
@@ -270,7 +270,7 @@ function binaGerai(ids) {
   jiranKanan.forEach(([q, x]) => q.position.x = x + xMeja(n - 1));
   /* kanopi lipat kuning, plastik merah tergantung, sepanduk menghala ke lorong */
   A.kanopiLipat(k, kn, cx, .95, L + .42, 2.5, KANOPI[cubaW || S.kanopi || 'kuning'][1], { y: 2.3, t: .75 }); if (!kerja('kaunter')) A.plastikGantung(k, cx - L / 2 + .06, 2.0, ZG - .74, 6); A.plastikGantung(k, cx + L / 2 - .02, 2.03, ZG - .74, 5);
-  { const d = D[ids[0]], nk = namaKedai(ids).toUpperCase(), a = A.sepanduk(nk, n > 1 ? 'Macam-macam ada, singgah dulu' : d.ket, L + .3, .34, d.warna, '#5a120d'), b = kainDepan = A.sepanduk(nk, ayat(), L - .02, .78, d.warna, '#5a120d', '#ffffff', '#ffd21f', true); a.position.set(cx, 2.14, ZG - .83); b.position.set(cx, .5, ZG - .565); a.rotation.y = b.rotation.y = Math.PI; gerai.add(a, b); }
+  { const d = D[ids[0]], nk = namaKedai(ids).toUpperCase(), a = A.sepanduk(nk, n > 1 ? 'Macam-macam ada, singgah dulu' : d.ket, L + .3, .34, d.warna, '#5a120d', '#ffffff', '#ffd21f', false, ids), b = kainDepan = A.sepanduk(nk, ayat(), L - .02, .78, d.warna, '#5a120d', '#ffffff', '#ffd21f', true, ids); a.position.set(cx, 2.14, ZG - .83); b.position.set(cx, .5, ZG - .565); a.rotation.y = b.rotation.y = Math.PI; gerai.add(a, b); }
   { const p = A.bekasPutih(); p.position.set(-.45, MEJA, ZG + .43); p.rotation.y = .2; gerai.add(p); }
   radioM = radioHit = null; if (S.radio) { radioM = modelRadio(); /* kecil dan di depan kiri meja, supaya tak menutup makanan */ radioM.scale.setScalar(.4); radioM.position.set(-.275, MEJA, ZG + .505); radioM.rotation.y = .2; gerai.add(radioM); radioHit = new T.Mesh(new T.BoxGeometry(.1, .07, .04), A.M.biasa); radioHit.visible = false; radioHit.position.set(-.275, MEJA + .035, ZG + .505); radioHit.userData = { radio: 1 }; gerai.add(radioHit); }
   gerai.add(k.mesh(A.M.biasa), kn.mesh(A.M.nyala, false), km.mesh(A.M.mentol, false)); idx = had(idx, 0, n - 1); binaHias(); lihatPekerja();
