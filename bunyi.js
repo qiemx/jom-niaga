@@ -78,6 +78,12 @@ const BUNYI = tetapan => {
   f.nota = buat(() => main('nota', .8, 1));
   f.duit = buat(tunai => { if (tunai ? main('syiling', .8, .95 + R() * .1) : main('qr', .8)) return; [1180, 1570, 2100].forEach((x, i) => nada(x, kini() + i * .07, .28, 'triangle', .13)); });
   f.gunting = buat(() => { desir(kini(), .07, 5200, .32, 'highpass'); nada(2600, kini() + .05, .05, 'square', .05); desir(kini() + .07, .05, 3600, .24, 'highpass'); });
+  /* rumah atau majlis naik satu peringkat */
+  f.bina = buat(n => { for (let i = 0; i < 4; i++) { nada(190 + i * 12, kini() + i * .13, .05, 'square', .1); desir(kini() + i * .13, .05, 1400, .25); } nada(523 * Math.pow(1.122, n * 2), kini() + .55, .25, 'triangle', .15); });
+  /* mesin ATM */
+  f.kunciATM = buat(() => nada(1320, kini(), .06, 'square', .035)); f.okATM = buat(() => { nada(880, kini(), .1, 'triangle', .14); nada(1320, kini() + .1, .18, 'triangle', .14); });
+  f.kadATM = buat(() => { desir(kini() + .12, .28, 1500, .2); nada(150, kini() + .42, .06, 'square', .08); }); f.pintuATM = buat(() => { desir(kini(), .22, 900, .26); nada(110, kini() + .2, .06, 'square', .07); });
+  f.kiraATM = buat(n => { for (let i = 0; i < n; i++) { if (!main('nota', .5, 1.5 + R() * .3, i * .1, { lama: .12 })) desir(kini() + i * .1, .06, 3200, .16); } }); f.resitATM = buat(() => { for (let i = 0; i < 7; i++) desir(kini() + i * .075, .05, 2600, .13); main('kertas', .4, 1.1, .5); });
   f.marah = buat(() => { nada(300, kini(), .18, 'triangle', .12); nada(220, kini() + .16, .28, 'triangle', .12); });
   f.menang = buat(() => [523, 659, 784, 1046].forEach((x, i) => nada(x, kini() + i * .12, .4, 'triangle', .14)));
   /* Laung: suara Bahasa Melayu (fail bunyi/laung-*.mp3); loceng tangan jika fail belum dimuat */
@@ -114,6 +120,31 @@ const BUNYI = tetapan => {
         if (MEL[i]) { let n = 1; while (n < 4 && i + n < 64 && !MEL[i + n]) n++; akordion(MEL[i], nxt, p * n * .92, .04); }
       }
       seq++; nxt += p;
+    }
+  };
+  /* ---- majlis kahwin: kompang dan suasana kenduri ----
+     Pukulan kompang dijana sebagai gelombang (kulit bergetar + hentakan tangan): 'bum' di tengah, 'pak' di tepi.
+     Tiga pemukul bertingkah (melalu, menyilang, menganak), kemudian bersama-sama pada bar akhir */
+  const TINGKAH = ['b.pp.pb.b.pp.p.p', '.p..b..p.p..b.p.', 'b..p.p.pb..p.pp.'], SERENTAK = 'b.b.ppp.b.b.p.p.';
+  let KP = null, kA = 0, kSeq = 0, kNxt = 0, kR = null;
+  const pukulan = (jenis, kadar) => {
+    const lama = jenis === 'b' ? .42 : .2, n = Math.floor(kadar * lama), d = new Float32Array(n), M = jenis === 'b' ? [[172, 1, 11], [274, .8, 15], [367, .55, 19], [502, .35, 26], [690, .2, 34]] : [[455, .5, 34], [735, .62, 40], [1120, .5, 48], [1630, .36, 58], [2380, .2, 70]];
+    let lp = 0, hp = 0; for (let i = 0; i < n; i++) { const t = i / kadar, lentur = jenis === 'b' ? 1 + .22 * Math.exp(-t * 38) : 1 + .06 * Math.exp(-t * 60); let v = 0; for (const [hz, a, r] of M) v += a * Math.exp(-t * r) * Math.sin(6.2832 * hz * lentur * t); const w = R() * 2 - 1; lp += (w - lp) * (jenis === 'b' ? .12 : .55); hp += (lp - hp) * .06; v += (lp - hp) * (jenis === 'b' ? .9 * Math.exp(-t * 90) : 1.5 * Math.exp(-t * 75)); d[i] = v * Math.min(1, t * 900); }
+    for (const [ms, g] of [[19, .22], [33, .15], [52, .1]]) { const q = Math.floor(kadar * ms / 1000); for (let i = n - 1; i >= q; i--) d[i] += d[i - q] * g; } /* pantulan khemah */
+    let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] = d[i] / pk * Math.min(1, (n - i) / (kadar * .03)); return d;
+  };
+  f.pukulan = pukulan;
+  f.kenduri = aras => {
+    if (!c || c.state !== 'running') return;
+    if (!aras) { if (kR) { const { s, g } = kR; g.gain.setTargetAtTime(0, kini(), .25); s.stop(kini() + 1.5); kR = null; } kA = 0; return; }
+    if (!KP || KP.c !== c) { KP = { c }; for (const j of ['b', 'p']) { const d = pukulan(j, c.sampleRate), b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d, 0); KP[j] = b; } kR = null; }
+    if (!kA) { kSeq = 0; kNxt = kini() + .35; } kA = aras; if (!hidup()) return;
+    /* tetamu berbual, jauh lebih perlahan daripada kompang */
+    if (!kR && B.ramai) { const s = c.createBufferSource(), a = c.createBiquadFilter(), g = c.createGain(); s.buffer = B.ramai; s.loop = true; s.playbackRate.value = 1.06; a.type = 'lowpass'; a.frequency.value = 1500; g.gain.value = 0; g.gain.setTargetAtTime(.3 * aras, kini(), .6); s.connect(a).connect(g).connect(bK); s.start(0, R() * 30); kR = { s, g }; }
+    const p = .13; if (kNxt < kini()) kNxt = kini() + .05; while (kNxt < kini() + .4) {
+      const i = kSeq % 16, bar = (kSeq >> 4) % 8, rehat = kSeq >> 4 > 0 && (kSeq >> 4) % 24 > 21; if (!rehat) TINGKAH.forEach((T, o) => { if (aras < 1 && o === 2) return; const x = (bar === 7 ? SERENTAK : T)[i]; if (x === '.') return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = KP[x]; s.playbackRate.value = [1, 1.07, .93][o] * (.985 + R() * .03); g.gain.value = (x === 'b' ? .5 : .3) * (i % 4 ? .82 : 1.08) * (.88 + R() * .2) * (bar === 7 ? .8 : 1) * (aras < 1 ? .85 : 1); s.connect(g); if (c.createStereoPanner) { const q = c.createStereoPanner(); q.pan.value = [-.35, .4, 0][o]; g.connect(q).connect(bK); } else g.connect(bK); s.start(kNxt + R() * .009); });
+      if (R() < .03) { const n = 1 + Math.floor(R() * 2); for (let q = 0; q < n; q++) main('gelas', .1 + R() * .08, 1.6 + R() * .8, .1 + q * .16); } /* sudu dan pinggan */
+      kSeq++; kNxt += p;
     }
   };
   f.uji = () => ({ c, B, L, tuang, keluar: m }); return f;

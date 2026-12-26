@@ -6,6 +6,7 @@ const VERSI = 'taukeh-v4';
 const FAIL = [
   "./",
   "aset.js",
+  "atm.js",
   "bunyi.js",
   "bunyi/bara.mp3",
   "bunyi/didih.mp3",
@@ -52,6 +53,7 @@ const FAIL = [
   "ikon/ikon-192.png",
   "ikon/ikon-512.png",
   "ikon/ikon-maskable-512.png",
+  "impian.js",
   "index.html",
   "lib/three.min.js",
   "manifest.webmanifest",
