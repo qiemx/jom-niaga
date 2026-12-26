@@ -155,23 +155,29 @@ const GERAI = (() => {
 
     /* ---- KUIH-MUIH ---- */
     kuih(G) {
-      const s = asas('kuih', G); s.alat = 'penyepit'; let kt = [];
+      const s = asas('kuih', G); s.alat = 'penyepit'; let kt = []; const TP = {}, balik = [];
       ['karipap', 'serimuka', 'onde', 'lapis', 'ketayap', 'donat'].forEach((n, i) => {
-        const x = -.32 + (i % 3) * .32, z = i < 3 ? -.34 : -.055, k = new A.Kit();
-        if (n === 'karipap') { s.letak(A.bakul(.28, .23, .06, '#f4f7f8'), x, 0, z); for (let q = 0; q < 17; q++) A.KUIH.karipap(k, -.09 + (q % 4) * .06 + (A.rnd() - .5) * .02, .008 + Math.floor(q / 12) * .03, -.075 + Math.floor(q / 4) % 3 * .072, 1.2, A.rnd() * 6); }
-        else { s.letak(A.dulangBulat(.142), x, 0, z); const t = { onde: .046, serimuka: .05, lapis: .048, ketayap: .038, donat: .032 }[n]; for (let q = 0; q < 7; q++) { const a = q * Math.PI / 3; A.KUIH[n](k, q < 6 ? Math.cos(a) * .082 : 0, .009, q < 6 ? Math.sin(a) * .082 : 0, 1.3, (A.rnd() - .5) * .4); } for (let q = 0; q < 3; q++) { const a = q * 2.1 + .5; A.KUIH[n](k, Math.cos(a) * .043, .009 + t, Math.sin(a) * .043, 1.3, A.rnd()); } A.KUIH[n](k, 0, .009 + t * 2, 0, 1.3, .3); }
-        s.letak(k.mesh(A.M.kilat), x, 0, z); s.hit(n, x, 0, i < 3 ? z : z + .015, .31, .1, i < 3 ? .25 : .28);
+        const x = -.335 + (i % 3) * .335, z = i < 3 ? -.385 : .02, y = i < 3 ? .125 : 0, k = new A.Kit(), kc = .8; TP[n] = [x, y + .1, z]; /* dulang dikecilkan, dijarakkan, dan baris belakang atas para supaya tak tersalah tekan */
+        if (n === 'karipap') { s.letak(A.bakul(.28, .23, .06, '#f4f7f8'), x, y, z).scale.setScalar(kc); for (let q = 0; q < 17; q++) A.KUIH.karipap(k, -.09 + (q % 4) * .06 + (A.rnd() - .5) * .02, .008 + Math.floor(q / 12) * .03, -.075 + Math.floor(q / 4) % 3 * .072, 1.2, A.rnd() * 6); }
+        else { s.letak(A.dulangBulat(.142), x, y, z).scale.setScalar(kc); const t = { onde: .046, serimuka: .05, lapis: .048, ketayap: .038, donat: .032 }[n]; for (let q = 0; q < 7; q++) { const a = q * Math.PI / 3; A.KUIH[n](k, q < 6 ? Math.cos(a) * .082 : 0, .009, q < 6 ? Math.sin(a) * .082 : 0, 1.3, (A.rnd() - .5) * .4); } for (let q = 0; q < 3; q++) { const a = q * 2.1 + .5; A.KUIH[n](k, Math.cos(a) * .043, .009 + t, Math.sin(a) * .043, 1.3, A.rnd()); } A.KUIH[n](k, 0, .009 + t * 2, 0, 1.3, .3); }
+        s.letak(k.mesh(A.M.kilat), x, y, z).scale.setScalar(kc); s.hit(n, x, y, z, .25, .07, .235);
       });
-      const kotak = new T.Group(); s.letak(kotak, 0, 0, .35); /* jauh sikit dari pinggan supaya tak tersalah tekan */ kotak.add(A.dulang(.32, .19, .035, '#ffffff').mesh()); const isi = new T.Group(); isi.position.y = .006; kotak.add(isi); s.hit('kotak', 0, 0, .35, .36, .035, .21);
+      s.letak(new A.Kit().add(A.kotakBulat(.98, .018, .27, .006), '#fffaf0', 0, .114, 0).add(A.kotakBulat(.94, .105, .225, .01), ['#c98d52', '#e0a869'], 0, .053, -.01).mesh(A.M.biasa), 0, 0, -.385); /* para */
+      const kotak = new T.Group(); s.letak(kotak, 0, 0, .36); /* jauh sikit dari pinggan supaya tak tersalah tekan */ kotak.add(A.dulang(.32, .19, .035, '#ffffff').mesh()); const isi = new T.Group(); isi.position.y = .006; kotak.add(isi); s.hit('kotak', 0, 0, .36, .36, .035, .21);
       const kira = () => { const o = {}; kt.forEach(k => o[k] = (o[k] || 0) + 1); return o; }, kunci = () => Object.entries(kira()).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, n]) => k + ':' + n).join(',');
       const lukis = () => { kosongkanKump(isi); kt.forEach((n, i) => { const k = new A.Kit(); A.KUIH[n](k, 0, 0, 0, 1.2, .2); const m = k.mesh(A.M.kilat); m.position.set(-.108 + (i % 4) * .072, 0, i < 4 ? -.043 : .043); isi.add(m); }); };
       s.isiAda = () => kt.length > 0; s.kosongkan = () => { G.pulang('kuih', kt.length); kt = []; lukis(); };
       s.tap = n => {
         if (n === 'kotak') { if (!kt.length) return G.kata('Kotak kosong. Pilih kuih dulu'); if (!G.siapkan('kuih', kunci(), s.dunia(0, .08, .35), kt.length)) return; kt = []; G.buat('kuih'); }
-        else { if (kt.length >= 8) return G.kata('Kotak dah penuh'); if (!G.guna('kuih', 1)) return; kt.push(n); G.bunyi.pop(); } lukis(); return true;
+        else { if (kt.length >= 8) return G.kata('Kotak dah penuh. Tekan lama kotak untuk letak balik'); if (!G.guna('kuih', 1)) return; kt.push(n); G.bunyi.pop(); } lukis(); return true;
       };
-      s.update = () => { };
-      s.petua = p => { if (!p) return kt.length ? ['Tekan kotak untuk tutup', 'kotak'] : ['Tunggu pesanan, lepas tu isi kotak', null]; const ada = kira(), nak = Object.fromEntries(p.v.split(',').map(x => { const [a, b] = x.split(':'); return [a, +b]; })); if (Object.keys(ada).some(k => ada[k] > (nak[k] || 0))) return ['Terlebih kuih! Tekan Buang untuk mula semula', null]; const k = Object.keys(nak).find(k => (ada[k] || 0) < nak[k]); return k ? [`${NK[k]}: ${ada[k] || 0} daripada ${nak[k]}`, k] : ['Cukup! Tekan kotak untuk tutup', 'kotak']; };
+      /* tekan lama kotak: kuih yang terakhir diambil balik ke dulang asal, satu demi satu */
+      const ct = s.cincin(0, .2, .36), tempat = i => [-.108 + (i % 4) * .072, .03, .36 + (i < 4 ? -.043 : .043)];
+      s.undur = () => { if (!kt.length) return false; const a = tempat(kt.length - 1), n = kt.pop(), k = new A.Kit(); A.KUIH[n](k, 0, 0, 0, 1.2, .2); const m = s.letak(k.mesh(A.M.kilat), ...a); balik.push({ m, a, b: TP[n], t: 0 }); G.pulang('kuih', 1); G.bunyi.pop(); lukis(); return kt.length > 0; };
+      s.tahan = p => { ct.visible = p > .12; if (p > .12) ct.userData.set(p, W.hijau); };
+      s.tahan(0);
+      s.update = dt => { for (const q of balik.slice()) { q.t = Math.min(1, q.t + dt / .32); q.m.position.set(q.a[0] + (q.b[0] - q.a[0]) * q.t, q.a[1] + (q.b[1] - q.a[1]) * q.t + Math.sin(q.t * Math.PI) * .14, q.a[2] + (q.b[2] - q.a[2]) * q.t); if (q.t >= 1) { s.cabut(q.m); balik.splice(balik.indexOf(q), 1); } } };
+      s.petua = p => { if (!p) return kt.length ? ['Tekan kotak untuk tutup', 'kotak'] : ['Tunggu pesanan, lepas tu isi kotak', null]; const ada = kira(), nak = Object.fromEntries(p.v.split(',').map(x => { const [a, b] = x.split(':'); return [a, +b]; })); if (Object.keys(ada).some(k => ada[k] > (nak[k] || 0))) return ['Terlebih kuih! Tekan lama kotak untuk letak balik', null, 'kotak']; const k = Object.keys(nak).find(k => (ada[k] || 0) < nak[k]); return k ? [`${NK[k]}: ${ada[k] || 0} daripada ${nak[k]}`, k] : ['Cukup! Tekan kotak untuk tutup', 'kotak']; };
       return s;
     },
 
