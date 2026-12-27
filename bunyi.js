@@ -20,6 +20,8 @@ const BUNYI = tetapan => {
      Laungan boleh berada di dalam atau di luar folder bunyi */
   const CDN = window.JN_CDN || '', cari = async L => { for (const u of L) { const a = await ambil(u); if (a) return a; } return null; };
   for (const n of Object.keys(GELUNG).concat(KLIP)) { const l = n.startsWith('laung-'), d = `bunyi/${n}.mp3`, a = n + '.mp3'; mentah[n] = cari(CDN ? l ? [CDN + a, a, d] : [CDN + d, d] : l ? [d, a] : [d]); }
+  /* tetapan Muzik hanya untuk muzik di gerai. Lagu muka depan sentiasa ada selagi Bunyi hidup, supaya pemain yang matikan muzik untuk dengar radio tak kehilangan lagu itu */
+  const mz = () => tajuk || tetapan().muzik;
   let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
 
   /* ---- iPhone dan iPad ----
@@ -40,13 +42,13 @@ const BUNYI = tetapan => {
     if (c) { const lama = c; lama.onstatechange = null; try { lama.close(); } catch (e) { } } for (const n in L) delete L[n]; for (const n in tuang) delete tuang[n]; usang = false; nxt = 0; seq = 0;
     sesi(); try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { c = null; return; }
     m = c.createGain(); m.gain.value = tetapan().bunyi ? 1 : 0; const had = c.createDynamicsCompressor(); had.threshold.value = -12; had.ratio.value = 5; m.connect(had).connect(c.destination);
-    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = tetapan().muzik ? tajuk ? 2.3 : .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = tajuk ? 7500 : 2600; bM.connect(jauh).connect(m);
+    const bas = v => { const g = c.createGain(); g.gain.value = v; g.connect(m); return g; }; bL = bas(1); bK = bas(1); bM = c.createGain(); bM.gain.value = mz() ? tajuk ? 2.3 : .75 : 0; jauh = c.createBiquadFilter(); jauh.type = 'lowpass'; jauh.frequency.value = tajuk ? 7500 : 2600; bM.connect(jauh).connect(m);
     bising = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = bising.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
     const kini_ = c; for (const n in mentah) if (!B[n]) mentah[n].then(a => a && kini_.decodeAudioData(a.slice(0))).then(b => { if (b) { B[n] = b; gelungkan(); } }).catch(() => { });
     c.onstatechange = gelungkan; c.resume().then(gelungkan).catch(() => { }); gelungkan();
   };
   f.henti = () => { if (senyapEl) senyapEl.pause(); if (c && c.state === 'running') c.suspend(); if (IOS) usang = true; };
-  f.suis = () => { if (!c) return; sesi(); m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(tetapan().muzik ? tajuk ? 2.3 : .75 : 0, kini(), .1); };
+  f.suis = () => { if (!c) return; sesi(); m.gain.setTargetAtTime(tetapan().bunyi ? 1 : 0, kini(), .05); bM.gain.setTargetAtTime(mz() ? tajuk ? 2.3 : .75 : 0, kini(), .1); };
   f.ios = IOS;
   /* aras gelung latar, dipanggil setiap bingkai; hanya dihantar kalau berubah */
   f.latar = a => { if (!c) return; for (const n in L) { const v = a[n] || 0; if (Math.abs(v - L[n].v) > .012 || (!v && L[n].v)) { L[n].v = v; L[n].g.gain.setTargetAtTime(v, kini(), n === 'ramai' || n === 'hujan' ? .7 : .12); } } };
@@ -112,9 +114,9 @@ const BUNYI = tetapan => {
     587, 0, 659, 784, 0, 659, 587, 494, 659, 0, 587, 494, 440, 0, 0, 0, 392, 440, 494, 0, 587, 0, 494, 440, 392, 0, 330, 294, 392, 0, 0, 0];
   const BES = [98, 131, 98, 73.4, 98, 82.4, 73.4, 98], AKOR = [[392, 494], [330, 523], [392, 494], [370, 440], [392, 494], [330, 494], [370, 440], [392, 494]];
   const akordion = (hz, t, d, v) => { const g = c.createGain(), a = c.createBiquadFilter(); a.type = 'lowpass'; a.frequency.value = 2400; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .025); g.gain.setValueAtTime(v * .8, t + d * .7); g.gain.linearRampToValueAtTime(.0001, t + d); for (const q of [-7, 6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.detune.value = q; o.connect(a); o.start(t); o.stop(t + d + .02); } a.connect(g).connect(bM); };
-  f.suasana = diTajuk => { if (!c || diTajuk === tajuk) return; tajuk = diTajuk; const t = kini(); jauh.frequency.setTargetAtTime(tajuk ? 7500 : 2600, t, .4); if (tetapan().muzik) bM.gain.setTargetAtTime(tajuk ? 2.3 : .75, t, .4); if (tajuk) { seq = 0; nxt = t + .1; } };
+  f.suasana = diTajuk => { if (!c || diTajuk === tajuk) return; tajuk = diTajuk; const t = kini(); jauh.frequency.setTargetAtTime(tajuk ? 7500 : 2600, t, .4); bM.gain.setTargetAtTime(mz() ? tajuk ? 2.3 : .75 : 0, t, tajuk || tetapan().muzik ? .4 : .1); if (tajuk) { seq = 0; nxt = t + .1; } };
   f.muzik = () => {
-    if (!hidup() || !tetapan().muzik || c.state !== 'running') return; const p = .2; if (nxt < kini()) nxt = kini() + .05;
+    if (!hidup() || !mz() || c.state !== 'running') return; const p = .2; if (nxt < kini()) nxt = kini() + .05;
     while (nxt < kini() + .4) {
       const i = seq % 64, b = i % 8, bar = i >> 3, isi = tajuk || seq % 192 < 128;
       if (b === 0 || b === 3 || b === 6) nada(140, nxt, .17, 'sine', .13, 68, bM); if (b === 2 || b === 4 || b === 7) desir(nxt, .055, 1750, .075, 'bandpass', bM); if (b % 2) desir(nxt, .03, 6500, .018, 'highpass', bM);
