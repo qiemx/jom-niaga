@@ -15,8 +15,11 @@ const BUNYI = tetapan => {
   const GELUNG = { ramai: 40, hujan: 21, goreng: 6, bara: 4.4, didih: 6.2, jenset: 4.6 };
   const KLIP = ['tuang', 'limpah', 'hidup', 'guruh', 'kucing1', 'kucing2', 'kucing3', 'syiling', 'syiling2', 'nota', 'qr', 'plastik', 'kertas', 'gelas'];
   const LAUNG = ['umum1', 'umum2', 'umum3', 'umum4', 'apam', 'lekor', 'nasi', 'kuih', 'air', 'satay', 'gunting', 'ckt']; KLIP.push(...LAUNG.map(n => 'laung-' + n));
-  const mentah = {}, ambil = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
-  for (const n of Object.keys(GELUNG).concat(KLIP)) mentah[n] = ambil(`bunyi/${n}.mp3`).then(a => a || (n.startsWith('laung-') ? ambil(n + '.mp3') : null)); /* laungan boleh berada di dalam atau di luar folder bunyi */
+  const mentah = {}, ambil = u => { const h = new AbortController(), t = setTimeout(() => h.abort(), 12e3); return fetch(u, { signal: h.signal }).then(r => { clearTimeout(t); return r.ok ? r.arrayBuffer() : null; }).catch(() => null); };
+  /* JN_CDN (ditetapkan dalam index.html): bunyi diambil dari jsDelivr supaya kuota GitHub Pages tak habis. Kalau gagal atau tiada jawapan 12 saat, ambil dari laman sendiri.
+     Laungan boleh berada di dalam atau di luar folder bunyi */
+  const CDN = window.JN_CDN || '', cari = async L => { for (const u of L) { const a = await ambil(u); if (a) return a; } return null; };
+  for (const n of Object.keys(GELUNG).concat(KLIP)) { const l = n.startsWith('laung-'), d = `bunyi/${n}.mp3`, a = n + '.mp3'; mentah[n] = cari(CDN ? l ? [CDN + a, a, d] : [CDN + d, d] : l ? [d, a] : [d]); }
   let c, m, bL, bK, bM, jauh, tajuk = false, bising, seq = 0, nxt = 0; const B = {}, L = {}, tuang = {}, f = {}, R = Math.random, hidup = () => c && tetapan().bunyi, kini = () => c.currentTime;
 
   /* ---- iPhone dan iPad ----
