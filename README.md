@@ -24,6 +24,9 @@ Dibina dengan Three.js r128, tanpa langkah build. Jalankan `python3 -m http.serv
 | `gerai.js` | Cara masak dan harga setiap jualan |
 | `atm.js` | Mesin ATM RGB Bank (bank rekaan) dan langkah-langkahnya |
 | `impian.js` | Beli rumah dan majlis kahwin, model 3D dan bayaran berperingkat |
+| `rumah.js` | Masuk dan hias dalam rumah, serta ruang tamu rumah kampung |
+| `bilik.js` | Bilik dan perabot untuk rumah teres dan banglo |
+| `kongsi.js` | Kad gambar gerai atau rumah untuk dikongsi |
 | `game.js` | Pelanggan, ekonomi, kamera dan paparan |
 | `bunyi.js` | Bunyi dan muzik |
 | `sw.js` | Sokongan luar talian. Naikkan `VERSI` bila menukar bunyi, fon, ikon atau Three.js |

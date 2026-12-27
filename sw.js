@@ -9,6 +9,7 @@ const FAIL = [
   "./",
   "aset.js",
   "atm.js",
+  "bilik.js",
   "bunyi.js",
   "bunyi/bara.mp3",
   "bunyi/didih.mp3",
@@ -55,9 +56,11 @@ const FAIL = [
   "ikon/ikon-192.png",
   "impian.js",
   "index.html",
+  "kongsi.js",
   "lib/three.min.js",
   "manifest.webmanifest",
-  "pwa.js"
+  "pwa.js",
+  "rumah.js"
 ];
 const CDN = 'https://cdn.jsdelivr.net/gh/qiemx/jom-niaga@2207489e6ced436ee9feb3780681fd879fc8cfbe/';
 const MP3 = /\.mp3$/, TETAP = /\/(bunyi|fon|ikon|lib)\/|\/laung-/;
