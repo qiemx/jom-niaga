@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://jomniaga.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://jomniaga.goatcounter.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Statistik pemain | Jom Niaga!</title>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Statistik">
 <link rel="stylesheet" href="fon/fon.css">
 <style>
-:root{color-scheme:light;--merah:#d8322b;--gelap:#8e1712;--kuning:#ffd21f;--hitam:#1d1512;--malap:#6a5c4a;--kertas:#fffaf0;--garis:#e6d9c3;--grid:#efe6d6;--main:#d8322b;--buka:#257de0;--fon:"Lilita One","Arial Black",Impact,sans-serif}
+:root{color-scheme:light;--merah:#d8322b;--gelap:#8e1712;--kuning:#ffd21f;--hitam:#1d1512;--malap:#6a5c4a;--kertas:#fffaf0;--garis:#e6d9c3;--grid:#efe6d6;--main:#d8322b;--buka:#257de0;--akaun:#17835a;--fon:"Lilita One","Arial Black",Impact,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--kertas);color:var(--hitam);font:600 16px/1.5 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 header{background:var(--merah);color:#fff;border-bottom:6px solid var(--kuning);padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
@@ -28,8 +28,8 @@ main{padding:18px max(16px,env(safe-area-inset-right)) calc(36px + env(safe-area
 h2{font:400 21px/1.2 var(--fon);margin:0}p{margin:0}.kecil{font-size:14px;color:var(--malap)}
 .kad{background:#fff;border:3px solid var(--garis);border-radius:16px;padding:16px;min-width:0}
 .grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.angka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
-.angka div{min-width:0}.angka b{display:block;font:400 34px/1.1 var(--fon);font-variant-numeric:tabular-nums}.angka .besar{font-size:56px;line-height:1}
+.angka{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 14px}
+.angka div{min-width:0}.angka b{display:block;font:400 34px/1.1 var(--fon);font-variant-numeric:tabular-nums}.angka .besar{font-size:clamp(38px,12vw,56px);line-height:1.05}
 .nm{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px}.nm::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--w);flex:none}
 .angka div+div{align-self:end}#ringkas{margin-top:12px;padding-top:12px;border-top:2px solid var(--garis)}
 .tajuk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin-bottom:10px}
@@ -81,6 +81,10 @@ a{color:var(--gelap);text-underline-offset:3px}
       <div class="angka"><div><span class="nm" style="--w:var(--main)">Mula berniaga</span><b id="lM">0</b></div><div><span class="nm" style="--w:var(--buka)">Buka game</span><b id="lB">0</b></div></div>
       <div class="carta" id="cL" style="margin-top:10px"></div><p class="kecil" id="notaL" style="margin-top:6px"></p></section>
   </div>
+  <section class="kad" style="margin-top:14px"><div class="tajuk"><h2>Pemain berakaun</h2><span class="kecil">Firebase</span></div>
+    <div class="angka" id="akA" hidden><div><span class="nm" style="--w:var(--akaun)">Jumlah dah login</span><b class="besar" id="akJ">0</b></div><div><span class="nm" style="--w:var(--akaun)">Aktif 24 jam</span><b id="akH">0</b></div></div>
+    <p class="kecil" id="akN" style="margin-top:10px" role="status">Memuat…</p>
+    <p id="akB" style="margin-top:8px" hidden><a href="./"><b>Buka game</b></a>, tekan <b>Akaun</b>, masuk dengan Google pemilik, kemudian buka semula halaman ini.</p></section>
   <section class="kad" style="margin-top:14px"><div class="tajuk"><h2>Hari ini ikut jam</h2><div class="leg"><span class="nm" style="--w:var(--main)">Mula berniaga</span><span class="nm" style="--w:var(--buka)">Buka game</span></div></div>
     <div class="carta" id="cJ"></div><details><summary>Lihat angka</summary><div class="gul" id="tJ"></div></details></section>
   <div class="tajuk" style="margin:26px 0 12px"><h2>Tempoh lebih panjang</h2><div class="tab" role="group" aria-label="Tempoh"><button data-h="7" aria-pressed="true">7 hari</button><button data-h="30" aria-pressed="false">30 hari</button></div></div>
@@ -97,5 +101,6 @@ a{color:var(--gelap);text-underline-offset:3px}
 </div>
 </main>
 <script src="statistik.js"></script>
+<script src="statistik-akaun.js" defer></script>
 </body>
 </html>
