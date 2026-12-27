@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://jomniaga.goatcounter.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Statistik pemain | Jom Niaga!</title>
+<meta name="theme-color" content="#d8322b">
+<link rel="icon" type="image/png" href="ikon/ikon-192.png">
+<link rel="stylesheet" href="fon/fon.css">
+<style>
+:root{color-scheme:light;--merah:#d8322b;--gelap:#8e1712;--kuning:#ffd21f;--hitam:#1d1512;--malap:#6a5c4a;--kertas:#fffaf0;--garis:#e6d9c3;--grid:#efe6d6;--main:#d8322b;--buka:#257de0;--fon:"Lilita One","Arial Black",Impact,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--kertas);color:var(--hitam);font:600 16px/1.5 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--merah);color:#fff;border-bottom:6px solid var(--kuning);padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+header>div{max-width:1080px;margin:0 auto}main{max-width:1112px;margin:0 auto}
+header>div{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between}
+h1{font:400 25px/1.1 var(--fon);color:var(--kuning);margin:0}
+#hal{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+#hal i{width:10px;height:10px;border-radius:50%;background:#fff;flex:none}#hal.ok i{background:#7df0a8;animation:den 2s infinite}#hal.silap i{background:var(--kuning)}
+@keyframes den{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#hal.ok i{animation:none}}
+main{padding:18px max(16px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h2{font:400 21px/1.2 var(--fon);margin:0}p{margin:0}.kecil{font-size:14px;color:var(--malap)}
+.kad{background:#fff;border:3px solid var(--garis);border-radius:16px;padding:16px;min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.angka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.angka div{min-width:0}.angka b{display:block;font:400 34px/1.1 var(--fon);font-variant-numeric:tabular-nums}.angka .besar{font-size:56px;line-height:1}
+.nm{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px}.nm::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--w);flex:none}
+.angka div+div{align-self:end}#ringkas{margin-top:12px;padding-top:12px;border-top:2px solid var(--garis)}
+.tajuk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin-bottom:10px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 16px}
+.carta{position:relative}.carta svg{display:block;width:100%;touch-action:pan-y;border-radius:6px}.carta svg:focus-visible{outline:3px solid #1c5fb8;outline-offset:3px}
+.carta text{font:600 12.5px Nunito,sans-serif;fill:var(--malap)}.carta text.pt{font-weight:900;fill:var(--hitam)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--hitam);color:#fff;border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.45;white-space:nowrap;z-index:2}.tip b{font-weight:900}.tip .nm{font-size:14px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:800;font-size:15px;padding:9px 0;color:var(--gelap)}
+.gul{max-height:300px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--garis)}th:first-child,td:first-child{text-align:left}thead th{position:sticky;top:0;background:#fff}
+.tab{display:flex;border:3px solid var(--garis);border-radius:12px;overflow:hidden}.tab button{border:0;background:#fff;font:800 15px Nunito,sans-serif;color:var(--hitam);padding:0 16px;min-height:42px;cursor:pointer}.tab button[aria-pressed=true]{background:var(--hitam);color:#fff}
+.br{margin:10px 0 0;padding:0;list-style:none}.br li{padding:6px 0}.br .a{display:flex;justify-content:space-between;gap:12px}.br .a span:first-child{overflow-wrap:anywhere;min-width:0}.br .a span:last-child{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.br .b{height:8px;margin-top:3px}.br .b i{display:block;height:100%;min-width:3px;background:var(--buka);border-radius:0 4px 4px 0}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1c5fb8;outline-offset:2px}
+a{color:var(--gelap);text-underline-offset:3px}
+.btn{background:var(--kuning);color:var(--hitam);border:0;font:400 18px/1.2 var(--fon);padding:13px 22px;min-height:48px;border-radius:12px;box-shadow:0 4px 0 #b98a00;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a00}
+.lnk{background:none;border:0;font:800 15px Nunito,sans-serif;color:var(--gelap);text-decoration:underline;text-underline-offset:3px;padding:10px 0;cursor:pointer}
+#masuk{max-width:560px;margin:0 auto}#masuk ol{margin:12px 0;padding-left:24px}#masuk li{margin:7px 0}
+#masuk input{width:100%;font:700 17px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--garis);border-radius:12px;background:#fff;color:var(--hitam);margin:6px 0 12px}
+.amar{background:#fff3c4;border:3px solid #e8c200;border-radius:12px;padding:11px 14px;font-weight:800;margin-bottom:14px}
+#kaki{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center;margin-top:14px}
+@media(min-width:820px){.dua{grid-template-columns:repeat(2,minmax(0,1fr))}.angka .besar{font-size:68px}.empat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.empat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div><h1>Statistik Jom Niaga!</h1><div id="hal" role="status"><i></i><span>Belum disambung</span></div></div></header>
+<main>
+<section id="masuk" class="kad" hidden>
+  <h2>Sambung ke GoatCounter</h2>
+  <p style="margin-top:8px">Sekali sahaja bagi setiap telefon atau komputer.</p>
+  <ol>
+    <li>Buka <a href="https://jomniaga.goatcounter.com/user/api" target="_blank" rel="noopener noreferrer">halaman API GoatCounter</a> dan log masuk.</li>
+    <li>Di "Add new API Token", isi nama <b>statistik</b>.</li>
+    <li>Tanda <b>Read statistics</b> sahaja, kemudian tekan <b>Add new</b>.</li>
+    <li>Salin token itu dan tampal di bawah.</li>
+  </ol>
+  <form id="borang"><label for="tok"><b>Token</b></label><input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  <p class="amar" id="silapT" role="alert" hidden></p>
+  <button class="btn" type="submit">Sambung</button></form>
+  <p class="kecil" style="margin-top:14px">Token disimpan dalam browser ini sahaja. Jangan kongsi dengan sesiapa.</p>
+</section>
+<div id="papan" hidden>
+  <p class="amar" id="silap" role="alert" hidden></p>
+  <div class="grid dua">
+    <section class="kad"><div class="tajuk"><h2>Hari ini</h2><span class="kecil" id="tarikh"></span></div>
+      <div class="angka"><div><span class="nm" style="--w:var(--main)">Mula berniaga</span><b class="besar" id="hM">0</b></div><div><span class="nm" style="--w:var(--buka)">Buka game</span><b id="hB">0</b></div></div>
+      <p id="ringkas"></p></section>
+    <section class="kad"><div class="tajuk"><h2>Baru masuk</h2><span class="kecil">30 minit terakhir</span></div>
+      <div class="angka"><div><span class="nm" style="--w:var(--main)">Mula berniaga</span><b id="lM">0</b></div><div><span class="nm" style="--w:var(--buka)">Buka game</span><b id="lB">0</b></div></div>
+      <div class="carta" id="cL" style="margin-top:10px"></div><p class="kecil" id="notaL" style="margin-top:6px"></p></section>
+  </div>
+  <section class="kad" style="margin-top:14px"><div class="tajuk"><h2>Hari ini ikut jam</h2><div class="leg"><span class="nm" style="--w:var(--main)">Mula berniaga</span><span class="nm" style="--w:var(--buka)">Buka game</span></div></div>
+    <div class="carta" id="cJ"></div><details><summary>Lihat angka</summary><div class="gul" id="tJ"></div></details></section>
+  <div class="tajuk" style="margin:26px 0 12px"><h2>Tempoh lebih panjang</h2><div class="tab" role="group" aria-label="Tempoh"><button data-h="7" aria-pressed="true">7 hari</button><button data-h="30" aria-pressed="false">30 hari</button></div></div>
+  <section class="kad"><div class="tajuk"><h2>Setiap hari</h2><div class="leg"><span class="nm" style="--w:var(--main)">Mula berniaga</span><span class="nm" style="--w:var(--buka)">Buka game</span></div></div>
+    <p id="jum" style="margin-bottom:10px"></p><div class="carta" id="cH"></div><details><summary>Lihat angka</summary><div class="gul" id="tH"></div></details></section>
+  <div class="grid empat" style="margin-top:14px">
+    <section class="kad"><h2>Datang dari</h2><ul class="br" id="pR"><li class="kecil">Memuat…</li></ul></section>
+    <section class="kad"><h2>Negara</h2><ul class="br" id="pN"><li class="kecil">Memuat…</li></ul></section>
+    <section class="kad"><h2>Sistem</h2><ul class="br" id="pS"><li class="kecil">Memuat…</li></ul></section>
+    <section class="kad"><h2>Peranti</h2><ul class="br" id="pZ"><li class="kecil">Memuat…</li></ul></section>
+  </div>
+  <p class="kecil" style="margin-top:16px;max-width:70ch">Kiraan bermula 27 Disember 2026, 9:51 malam. Orang yang sama dikira sekali dalam tempoh 8 jam, jadi angka beberapa hari ialah jumlah lawatan, bukan jumlah orang. Pemain yang guna penyekat iklan mungkin tak dikira.</p>
+  <div id="kaki"><a href="https://jomniaga.goatcounter.com" target="_blank" rel="noopener noreferrer"><b>Buka GoatCounter</b></a><button class="lnk" id="keluar">Buang token dari peranti ini</button></div>
+</div>
+</main>
+<script src="statistik.js"></script>
+</body>
+</html>
