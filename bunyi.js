@@ -97,8 +97,8 @@ const BUNYI = tetapan => {
     for (let i = 0; i < 6; i++) [1, 2.02, 3.01, 4.2].forEach((k, j) => nada(880 * k * (i % 2 ? 1.03 : 1), kini() + i * .13, .45 / (j + 1), 'sine', .13 / (j + 1)));
   });
   /* peniaga lain melaung dari jauh */
-  f.jiran = (kecuali, k = 1) => {
-    const L = LAUNG.filter(n => n !== kecuali), x = main('laung-' + L[Math.floor(R() * L.length)], (.13 + R() * .06) * k, .95 + R() * .1); if (!x) return;
+  f.jiran = (pilih, k = 1) => { /* pilih: senarai laungan yang sesuai dengan jualan pemain */
+    const L = Array.isArray(pilih) ? pilih : ['umum2', 'umum4'], x = main('laung-' + L[Math.floor(R() * L.length)], (.13 + R() * .06) * k, .95 + R() * .1); if (!x) return;
     const a = c.createBiquadFilter(), b = c.createBiquadFilter(); a.type = 'highpass'; a.frequency.value = 480; b.type = 'lowpass'; b.frequency.value = 2600; x.s.disconnect(); x.s.connect(a).connect(b).connect(x.g); /* sayup, macam pembesar suara */
   };
 
