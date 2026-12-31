@@ -169,10 +169,16 @@ const radio = (() => {
 })();
 
 /* ---------- pentas 3D ---------- */
-const kanvas = $('kanvas'), ren = (() => { try { return new T.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { $('muatT').textContent = 'Peranti atau browser ini tak menyokong grafik 3D (WebGL). Cuba buka dalam Chrome atau Safari yang terkini.'; $('muatB').parentNode.hidden = true; throw e; } })();
+/* telefon lemah atau GPU yang baru tersekat: cuba sekali lagi dengan tetapan ringan sebelum mengalah */
+const lemah = (navigator.deviceMemory || 8) <= 4;
+const kanvas = $('kanvas'), ren = (() => { for (const o of [{ antialias: !lemah, powerPreference: 'high-performance' }, { antialias: false, powerPreference: 'default' }]) { try { return new T.WebGLRenderer(Object.assign({ canvas: kanvas, alpha: true, failIfMajorPerformanceCaveat: false }, o)); } catch (e) { } }
+  const dalamApp = /Barcelona|Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Twitter|WhatsApp/i.test(navigator.userAgent); $('muatT').innerHTML = `Grafik 3D tak dapat dimulakan di telefon ini sekarang. Biasanya sebab memori penuh.<br><br>${dalamApp ? 'Tekan ⋮ di atas dan pilih <b>Buka dalam Chrome</b>.' : 'Tutup tab lain, keluar dari browser sepenuhnya, kemudian buka semula.'}`; $('muatB').parentNode.hidden = true; const b = $('masuk'); b.textContent = 'Cuba lagi'; b.hidden = false; b.onclick = () => location.reload(); throw new Error('WebGL'); })();
+/* GPU kehabisan memori di tengah permainan: simpan dan minta muat semula, jangan biar skrin kosong */
+kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { simpan(); } catch (x) { } if ($('hilangG')) return; const d = document.createElement('div'); d.id = 'hilangG'; d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:rgba(20,14,12,.88);color:#fff;text-align:center;font:800 17px/1.4 Nunito,sans-serif'; d.innerHTML = '<div style="max-width:340px"><b style="display:block;font:400 26px/1.1 var(--fon);color:#ffd21f;margin-bottom:10px">Grafik terhenti</b>Telefon kehabisan memori grafik. Kemajuan dah disimpan.<br><small style="display:block;margin:8px 0 16px;font-weight:700;opacity:.85">Tutup tab lain supaya lebih lancar.</small><button class="btn" style="width:100%">Muat semula</button></div>'; d.querySelector('button').onclick = () => location.reload(); document.body.append(d); });
+kanvas.addEventListener('webglcontextrestored', () => location.reload());
 ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.LinearToneMapping; ren.toneMappingExposure = .7; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
 const pentas = new T.Scene(), kam = new T.PerspectiveCamera(60, 1, .05, 140); pentas.fog = new T.Fog(C('#4a3d4a'), 9, 46);
-const hemi = new T.HemisphereLight(C('#ffd9b0'), C('#5a4038'), .5), lampu = new T.DirectionalLight(C('#ffe3b8'), 1.55); lampu.castShadow = true; lampu.shadow.mapSize.set(1024, 1024); Object.assign(lampu.shadow.camera, { left: -1.7, right: 1.7, top: 1.8, bottom: -1.5, near: .5, far: 7 }); lampu.shadow.bias = -.0012; lampu.shadow.normalBias = .012; lampu.shadow.radius = 3; pentas.add(hemi, lampu, lampu.target);
+const hemi = new T.HemisphereLight(C('#ffd9b0'), C('#5a4038'), .5), lampu = new T.DirectionalLight(C('#ffe3b8'), 1.55); lampu.castShadow = true; lampu.shadow.mapSize.set(lemah ? 512 : 1024, lemah ? 512 : 1024); Object.assign(lampu.shadow.camera, { left: -1.7, right: 1.7, top: 1.8, bottom: -1.5, near: .5, far: 7 }); lampu.shadow.bias = -.0012; lampu.shadow.normalBias = .012; lampu.shadow.radius = 3; pentas.add(hemi, lampu, lampu.target);
 const muka = new T.PointLight(C('#ffd095'), 1.1, 6, 1.6), lor = [-5, 0, 5].map(x => { const p = new T.PointLight(C('#ffb765'), 1.25, 9, 1.5); p.position.set(x, 2.6, -5.6); pentas.add(p); return p; }); pentas.add(muka);
 let langit, latarK = {}, seberang = new T.Group(), halo = [], tali, lantai, stesen = [], gerai = new T.Group(), orang = [], tangan, anak, kucing, kucingHit, hujanM, asapP = [], ikon = {}, idx = 0, kamX = 0, sway = { x: 0, y: 0 };
 pentas.add(seberang, gerai);
@@ -186,7 +192,7 @@ function sesuai() {
 }
 const depanK = []; /* gerai dan orang seberang lorong: disorok bila tengok kedai dari depan */
 const jiranKanan = []; /* beralih ke kanan bila gerai pemain dipanjangkan */
-let pusat = 0, resHad = 2; const had2 = () => resHad;
+let pusat = 0, resHad = lemah ? 1.5 : 2; const had2 = () => resHad;
 
 const G = {
   masa: 0, billboard: [], bunyi, laju: () => S.naik.api ? 1.3 : 1, pembantu: () => TUKANG.some(tekun),
