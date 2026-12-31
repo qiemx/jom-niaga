@@ -52,6 +52,7 @@ const FAIL = [
   "fon/nunito-latin-900-normal.woff2",
   "game.js",
   "gerai.js",
+  "gerai2.js",
   "ikon/apple-touch-icon.png",
   "ikon/ikon-192.png",
   "impian.js",
