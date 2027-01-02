@@ -512,10 +512,17 @@ const VERSI_GAME = '2027-01-01', BERITA = {
     [() => 'data:image/svg+xml,' + encodeURIComponent(RIDER.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')), 'Tempahan online', 'Telefon berbunyi bila ada tempahan. Masak dulu sementara rider dalam perjalanan, dan dapat bonus RM2 untuk setiap tempahan.']],
 };
 /* hadiah tahun baru: sekali untuk setiap pemain, masuk bank. Tanda disimpan dalam rekod jualan (bukan P) supaya ikut naik ke akaun dan tak boleh dituntut dua kali dari telefon lain */
-const HADIAH = { n: 10000, akhir: Date.UTC(2027, 1, 1) - 8 * 36e5 }, masaHadiah = () => Date.now() < HADIAH.akhir, dahHadiah = () => semuaR().some(q => q.hadiah27);
+const HADIAH = { n: 10000, akhir: Date.UTC(2027, 1, 1) - 8 * 36e5 }, masaHadiah = () => Date.now() < HADIAH.akhir, dahHadiah = () => !!P.hadiah27 || semuaR().some(q => q.hadiah27);
+/* hadiah berganda: pemain yang main dalam dua browser sebelum log masuk dapat hadiah dalam dua rekod. Bila rekod digabung, kekalkan yang paling awal, tarik balik yang lain dari bank */
+function batalGanda() {
+  const L = semuaR().filter(q => q.hadiah27 === 1); if (L.length < 2) return; P.hadiah27 = 1;
+  const bila = q => { const x = (q.bankLog || []).find(x => x.k === 'hadiah'); return x ? x.w : Infinity; }; L.sort((a, b) => bila(a) - bila(b));
+  for (const q of L.slice(1)) { q.hadiah27 = 2; const n = Math.min(HADIAH.n, jumBank()); if (n > 0 && ambilBank(n)) q.bankLog = [{ k: 'batal', n, w: Date.now() }, ...(q.bankLog || [])].slice(0, 12); }
+  simpan();
+}
 function beriHadiah() {
   if (N || !masaHadiah() || dahHadiah()) return false; const q = S.mula ? S : P.niaga[IDS.find(i => P.niaga[i])]; if (!q) return false;
-  q.bank = sen((+q.bank || 0) + HADIAH.n); q.hadiah27 = 1; q.bankLog = [{ k: 'hadiah', n: HADIAH.n, w: Date.now() }, ...(q.bankLog || [])].slice(0, 12); simpan(); return true;
+  q.bank = sen((+q.bank || 0) + HADIAH.n); q.hadiah27 = 1; P.hadiah27 = 1; q.bankLog = [{ k: 'hadiah', n: HADIAH.n, w: Date.now() }, ...(q.bankLog || [])].slice(0, 12); simpan(); return true;
 }
 const kotak = $('henti').cloneNode(false); kotak.id = 'berita'; kotak.hidden = true; kotak.style.zIndex = 20; kotak.setAttribute('role', 'dialog'); kotak.setAttribute('aria-modal', 'true'); $('henti').after(kotak);
 { const g = document.createElement('style'); g.textContent = '#berita>div{grid-template-columns:1fr;max-height:100%;overflow-y:auto}#berita ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}#berita li{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}#berita img{width:58px;height:56px;object-fit:contain}#berita b{display:block;font:400 19px/1.15 var(--fon)}#berita span{font:700 15px/1.35 Nunito,sans-serif;color:#6a5c4a}@media(max-height:520px){#berita ul{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}#berita li{grid-template-columns:36px 1fr;gap:8px;align-items:start}#berita img{width:36px;height:36px}#berita b{font-size:16px}#berita span{font-size:14px;line-height:1.3}}#berita .btn{position:sticky;bottom:0}#berita .ucap{margin:0 0 14px;padding:14px 14px 13px;border-radius:14px;background:radial-gradient(circle at 10px 10px,#ffd21f 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 12px,#ff7aa8 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 12px) calc(100% - 10px),#5ab8ff 0 3px,transparent 4px),radial-gradient(circle at 12px calc(100% - 10px),#5ad07a 0 3px,transparent 4px),linear-gradient(135deg,#1b2a6b,#5a1f6e);color:#fff;text-align:center}#berita .ucap b{font-size:23px;color:#ffd21f}#berita .ucap span{display:block;margin-top:6px;color:#fff;font-size:14px}#berita .ucap .hd{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:10px;background:#ffd21f;color:#3a1f00;font:900 15px/1.2 Nunito,sans-serif;font-style:normal}#berita .ucap .hd svg{flex:none}@media(max-height:520px){#berita .ucap{padding:10px 12px;margin-bottom:10px}#berita .ucap b{font-size:19px}#berita .ucap span{font-size:13px}}'; document.head.append(g); }
@@ -545,7 +552,7 @@ window.JN = {
   /* ganti rekod dengan yang dari akaun. Tak dibuat semasa berniaga: pulangkan false, dan akaun.js cuba lagi kemudian */
   guna(n, a) {
     if (JN.sibuk()) return false; P.tetapan = tetapanS(); P.niaga = {}; for (const i of IDS) if (rekodSah(n[i])) P.niaga[i] = n[i]; if (D[a]) P.aktif = a;
-    if (!P.niaga[P.aktif]) P.aktif = IDS.find(i => P.niaga[i]) || P.aktif; bukaNiaga(P.aktif); simpan(); idx = 0; binaGerai(S.milik); setLatar(); tunjuk('tajuk'); return true;
+    if (!P.niaga[P.aktif]) P.aktif = IDS.find(i => P.niaga[i]) || P.aktif; bukaNiaga(P.aktif); batalGanda(); simpan(); idx = 0; binaGerai(S.milik); setLatar(); tunjuk('tajuk'); return true;
   },
 };
 /* senarai jualan di menu utama: boleh leret ke tepi bila tak muat. Simpan kedudukan leret bila dilukis semula, dan pastikan jualan terpilih nampak */
@@ -563,7 +570,7 @@ function lukisTajuk() {
   setTimeout(() => { if (layar === 'tajuk' && kotak.hidden && !N && P.dibaca === VERSI_GAME && masaHadiah() && !dahHadiah() && (S.mula || Object.keys(P.niaga).length)) tunjukBerita(); }, 400);
   susunPilih(sl); if (n) $('bBaru').onclick = () => { bunyi.pop(); tunjukBerita(); }; lukisSuis(); $('pilih').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { bunyi.pop(); if (S.mula) simpan(); bukaNiaga(b.dataset.j); idx = 0; binaGerai(S.milik); setLatar(); lukisTajuk(); });
   $('mula').onclick = () => { bunyi.mula(); S.mula = 1; simpan(); tunjuk('urus'); }; if (n) $('bRekod').onclick = lukisRekod;
-  let y = 0; if (ada) $('semula').onclick = e => { if (!y++) return e.target.textContent = `Rekod ${D[id].nama.toLowerCase()} akan dipadam. Tekan sekali lagi`; P.tetapan = tetapanS(); const bL = P.niaga[id] || {}; delete P.niaga[id]; bukaNiaga(id); if (bL.bank > 0) { S.bank = bL.bank; S.bankLog = bL.bankLog || []; S.guna = bL.guna || {}; S.mula = 1; } if (Object.keys(bL.impian || {}).length) { S.impian = bL.impian; S.mula = 1; } if (Object.keys(bL.rumah || {}).length) { S.rumah = bL.rumah; S.mula = 1; } /* duit dalam bank, rumah dan kahwin kekal */ simpan(); binaGerai([id]); setLatar(); lukisTajuk(); };
+  let y = 0; if (ada) $('semula').onclick = e => { if (!y++) return e.target.textContent = `Rekod ${D[id].nama.toLowerCase()} akan dipadam. Tekan sekali lagi`; P.tetapan = tetapanS(); const bL = P.niaga[id] || {}; delete P.niaga[id]; bukaNiaga(id); if (bL.hadiah27) { S.hadiah27 = bL.hadiah27; S.mula = 1; P.hadiah27 = 1; } if (bL.bank > 0) { S.bank = bL.bank; S.bankLog = bL.bankLog || []; S.guna = bL.guna || {}; S.mula = 1; } if (Object.keys(bL.impian || {}).length) { S.impian = bL.impian; S.mula = 1; } if (Object.keys(bL.rumah || {}).length) { S.rumah = bL.rumah; S.mula = 1; } /* duit dalam bank, rumah dan kahwin kekal */ simpan(); binaGerai([id]); setLatar(); lukisTajuk(); };
 }
 function lukisRekod() {
   const L = IDS.filter(i => P.niaga[i]), jum = L.reduce((a, i) => a + P.niaga[i].jumlah, 0);
@@ -589,7 +596,7 @@ const adaATM = typeof ATM === 'function', namaI = (n) => Object.assign([n, '', '
   tutup(k, n) { simpan(); sesuai(); if (bankKe === 'impian') { const q = impian.cari(k), j = q ? q[0] : impianJ; bukaImpian(j, k); if (q && n > 0) tanyaImpian(k, Math.min(n, impian.baki(k), Math.floor(S.wang + 1e-6))); return; } if (bankKe === 'tutup') { tunjuk('tutup'); const e = $('tutupW'); if (e) e.textContent = rm(S.wang); lukisBankT(); return; } tunjuk('urus'); $(k ? 'bhgGuna' : 'bhgBank').scrollIntoView({ block: 'center' }); if (k && n > 0) tanyaBayar(k, Math.min(n, Math.floor(S.wang + 1e-6))); },
   simpan(n) { n = Math.min(n, S.wang); if (n <= 0) return false; S.wang = sen(S.wang - n); S.bank = sen((S.bank || 0) + n); catatB('simpan', n); simpan(); return true; },
   keluar(n) { if (!ambilBank(n)) return false; S.wang = sen(S.wang + n); catatB('keluar', n); simpan(); return true; },
-  penyata: () => ({ log: semuaR().flatMap(q => q.bankLog || []).filter(x => x.k === 'simpan' || x.k === 'keluar' || x.k === 'hadiah').sort((a, b) => b.w - a.w).slice(0, 15) }),
+  penyata: () => ({ log: semuaR().flatMap(q => q.bankLog || []).filter(x => x.k === 'simpan' || x.k === 'keluar' || x.k === 'hadiah' || x.k === 'batal').sort((a, b) => b.w - a.w).slice(0, 15) }),
   bunyi: { kunci: () => bunyi.kunciATM(), kad: () => bunyi.kadATM(), pintu: () => bunyi.pintuATM(), kira: n => bunyi.kiraATM(n), kertas: () => bunyi.resitATM(), ok: () => bunyi.okATM(), salah: () => bunyi.marah(), duit: () => bunyi.nota(), menang: () => bunyi.menang() },
 });
 /* urusan di luar mesin ATM: pilih urusan, keluarkan tunai di ATM ikut jumlah yang dia nak, kemudian bayar guna tunai itu */
@@ -1005,7 +1012,7 @@ async function masuk() {
   $('muatB').parentNode.hidden = true; $('muatT').textContent = 'Pasar Malam Simulator'; const b = $('masuk'); b.hidden = false; $('muat').onclick = buka;
 }
 async function mula(d) {
-  const p = d && d.P || baca(KUNCI), l = !p && (d && d.S || baca(KUNCI_LAMA)); if (p && p.v === 2 && p.niaga) P = Object.assign(P, p); else if (l && l.v === 1 && Array.isArray(l.milik)) pindah(l); if (!D[P.aktif]) P.aktif = 'apam'; bukaNiaga(P.aktif); if (l) simpan();
+  const p = d && d.P || baca(KUNCI), l = !p && (d && d.S || baca(KUNCI_LAMA)); if (p && p.v === 2 && p.niaga) P = Object.assign(P, p); else if (l && l.v === 1 && Array.isArray(l.milik)) pindah(l); if (!D[P.aktif]) P.aktif = 'apam'; bukaNiaga(P.aktif); if (l) simpan(); if (semuaR().some(q => q.hadiah27)) { P.hadiah27 = 1; batalGanda(); }
   const maju = (p, t) => { $('muatB').style.width = p * 100 + '%'; $('muatT').textContent = t; return new Promise(r => setTimeout(r, 30)); };
   try { await maju(.1, 'Pasang kanopi…'); await Promise.race([Promise.all(['40px "Lilita One"', '40px "Permanent Marker"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); await binaDunia(maju); idx = 0; binaGerai(S.milik); setLatar(); sesuai(); { const po = kam.aspect < .9; kamX = po ? -8.6 : -7.4; kam.position.set(kamX, 2.32, po ? -3.7 : -4.1); kam.rotation.set(-.05, -Math.PI / 2 - .1, 0, 'YXZ'); } tunjuk('tajuk'); requestAnimationFrame(gelung); masuk(); if (ADA_AKAUN) { const k = document.createElement('script'); k.src = 'akaun.js'; document.body.append(k); } }
   catch (e) { console.error(e); $('muatT').textContent = 'Game tak dapat dibuka. Muat semula halaman, atau guna pelayar lain yang menyokong WebGL.'; }
